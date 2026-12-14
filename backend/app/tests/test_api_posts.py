@@ -295,3 +295,37 @@ async def test_custom_draft_slot_and_reschedule_override(client, ready_user, fak
     # Published post cannot be rescheduled
     await act(client, default_post["id"], "post_now")
     assert (await act(client, default_post["id"], "reschedule", local_slot=rescue_local)).status_code == 400
+
+
+async def test_suggest_ideas_distinguishes_published_drafts_and_queue(client, ready_user, db, monkeypatch):
+    owner = await ready_user(name="Author")
+    signed_in(client, owner)
+    other = await ready_user(name="Other")
+    db.add_all([
+        Post(user_id=owner.id, status="published", text="Public takeaway", idea="Use stable IDs",
+             published_at=datetime(2026, 2, 1, tzinfo=UTC)),
+        Post(user_id=owner.id, status="skipped", text="Abandoned experiment"),
+        Post(user_id=other.id, status="published", text="Another user's private draft"),
+        Idea(user_id=owner.id, text="Explain retry budgets"),
+        Idea(user_id=other.id, text="Another user's private queue"),
+        *[Post(user_id=owner.id, status="draft", text=f"Draft in progress {index}") for index in range(11)],
+        Post(user_id=owner.id, status="approved", text="Approved but not live"),
+        Post(user_id=owner.id, status="failed", text="Failed publish, still in queue"),
+    ])
+    await db.commit()
+
+    async def generate(user, model, system, prompt):
+        assert user.id == owner.id
+        assert "Public takeaway" in prompt.split("Already published:")[1].split("In progress")[0]
+        active = prompt.split("In progress (not published):")[1].split("Queued ideas")[0]
+        assert "Approved but not live" in active and "Failed publish, still in queue" in active
+        assert "Draft in progress 0\n" not in active and "Draft in progress 10" in active
+        assert "Explain retry budgets" in prompt.split("Queued ideas (not published):")[1]
+        assert "Another user's" not in prompt and "Abandoned experiment" not in prompt
+        return ("1. USE STABLE IDS!\n2. Explain retry budgets.\n3. Approved but not live.\n"
+                "4. When to stop retrying a payment.\n5. When to stop retrying a payment?\n6. Measure queue latency.\n")
+
+    monkeypatch.setattr(ai, "generate", generate)
+    result = await client.post("/api/v1/ideas/suggest", headers=ORIGIN)
+    assert result.status_code == 200
+    assert result.json() == {"ideas": ["When to stop retrying a payment.", "Measure queue latency."]}
