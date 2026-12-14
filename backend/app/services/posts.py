@@ -243,17 +243,27 @@ async def forget(db: AsyncSession, model, user: User, item_id: int) -> bool:
 
 async def suggest_ideas(db: AsyncSession, user: User, profile: Profile | None = None) -> list[str]:
     profile = profile or await db.get(Profile, user.id)
-    recent = [
-        t[:200]
-        for t in (
-            await db.execute(
-                select(Post.text).where(Post.user_id == user.id, Post.text.is_not(None)).order_by(Post.id.desc()).limit(10)
-            )
-        ).scalars()
-    ]
-    queued = list((await db.execute(select(Idea.text).where(Idea.user_id == user.id))).scalars())
-    system, prompt = suggest_prompt(profile_dict(profile), recent, queued)
-    return parse_ideas(await ai.generate(user, profile.model, system, prompt))
+    base = select(Post.text, Post.idea).where(
+        Post.user_id == user.id, func.length(func.trim(Post.text)) > 0,
+    )
+    published = (await db.execute(
+        base.where(Post.status == "published")
+        .order_by(Post.published_at.desc().nulls_last(), Post.id.desc()).limit(10)
+    )).all()
+    in_progress = (await db.execute(
+        base.where(Post.status.in_(EDITABLE)).order_by(Post.id.desc()).limit(10)
+    )).all()
+    queued = list((await db.execute(
+        select(Idea.text).where(Idea.user_id == user.id).order_by(Idea.id).limit(30)
+    )).scalars())
+
+    def excerpts(rows):
+        return [text[:200] + (f" [Original idea: {idea[:120]}]" if idea else "") for text, idea in rows]
+
+    system, prompt = suggest_prompt(profile_dict(profile), excerpts(published), excerpts(in_progress),
+                                    [idea[:200] for idea in queued])
+    existing = [value for row in [*published, *in_progress] for value in row if value]
+    return parse_ideas(await ai.generate(user, profile.model, system, prompt), avoid=[*existing, *queued])
 
 
 async def replenish_ideas(db: AsyncSession, user: User, profile: Profile | None = None) -> int:
