@@ -58,7 +58,7 @@ export const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const
 export const signInUrl = (provider: "linkedin" | "google", next = "/") =>
     `/api/v1/auth/${provider}/start?next=${encodeURIComponent(next)}`
 
-export type PostStatus = "draft" | "approved" | "published" | "failed" | "skipped" | "missed"
+export type PostStatus = "draft" | "approved" | "published" | "failed" | "skipped" | "missed" | "publishing" | "needs_verification"
 export type Post = {
     id: number
     slot: string | null
@@ -73,7 +73,7 @@ export type Post = {
     linkedin_url: string | null
     published_at: string | null
 }
-export type PostAction = "approve" | "save" | "skip" | "regenerate" | "post_now" | "x" | "save_x" | "image" | "image_remove" | "reschedule"
+export type PostAction = "approve" | "save" | "skip" | "regenerate" | "post_now" | "x" | "save_x" | "image" | "image_remove" | "reschedule" | "confirm_published" | "confirm_not_published"
 export type Idea = { id: number; text: string; created_at: string }
 export type NextDraft = {
     ready: boolean

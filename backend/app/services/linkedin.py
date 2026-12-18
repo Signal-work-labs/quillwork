@@ -1,5 +1,6 @@
 """Publishing to LinkedIn with the user's own connection."""
 import os
+import re
 import urllib.parse
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -13,6 +14,13 @@ from app.services.writing import to_little_text
 
 class LinkedInError(Exception):
     pass
+
+
+class PublishUncertain(LinkedInError):
+    """The create request may have reached LinkedIn; do not retry automatically."""
+
+
+POST_URN = re.compile(r"urn:li:(?:share|ugcPost):[0-9]{1,30}")
 
 
 def api_version() -> str:
@@ -58,11 +66,21 @@ async def publish(conn: LinkedInConnection | None, text: str | None, image: Path
                 await _check(await client.put(up["uploadUrl"], content=image_bytes,
                                               headers={"Authorization": headers["Authorization"], "Content-Type": "application/octet-stream"}), "image upload")
                 body["content"] = {"media": {"id": up["image"], "altText": text.split("\n")[0][:120]}}
-            r = await client.post("https://api.linkedin.com/rest/posts", headers=headers, json=body)
+            try:
+                r = await client.post("https://api.linkedin.com/rest/posts", headers=headers, json=body)
+            except (httpx.ConnectTimeout, httpx.ConnectError, httpx.PoolTimeout) as e:
+                raise LinkedInError(f"LinkedIn request failed before connecting: {e}") from None
+            except httpx.HTTPError:
+                raise PublishUncertain() from None
+            if r.status_code in {408, 409} or r.status_code >= 500:
+                raise PublishUncertain()
             await _check(r, "post")
+            post_id = r.headers.get("x-restli-id", "")
+            if r.status_code != 201 or not POST_URN.fullmatch(post_id):
+                raise PublishUncertain()
     except httpx.HTTPError as e:
         raise LinkedInError(f"LinkedIn request failed: {e}") from None
-    return r.headers.get("x-restli-id", "")
+    return post_id
 
 
 async def comment(conn: LinkedInConnection, post_urn: str, text: str) -> None:

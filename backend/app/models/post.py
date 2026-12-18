@@ -17,7 +17,7 @@ class Post(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     slot: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # UTC instant
-    status: Mapped[str] = mapped_column(String(20), default="draft")  # draft approved published failed skipped missed
+    status: Mapped[str] = mapped_column(String(20), default="draft")  # includes publishing and needs_verification
     idea: Mapped[str | None] = mapped_column(Text)
     topic: Mapped[str | None] = mapped_column(Text)
     text: Mapped[str | None] = mapped_column(Text)
@@ -30,6 +30,7 @@ class Post(Base):
     slack_ts: Mapped[str | None] = mapped_column(String(32))
     reminded: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    publish_started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 

@@ -6,6 +6,7 @@ const STYLES: Record<string, { badge: string; dot: string }> = {
     published: { badge: "border-success/30 bg-success/10 text-success", dot: "bg-success" },
     failed: { badge: "border-destructive/30 bg-destructive/10 text-destructive", dot: "bg-destructive" },
     skipped: { badge: "border-border bg-muted/60 text-muted-foreground", dot: "bg-muted-foreground" },
+    needs_verification: { badge: "border-gold/40 bg-gold/10 text-gold", dot: "bg-gold" },
     missed: { badge: "border-border bg-muted/60 text-muted-foreground", dot: "bg-muted-foreground" },
     open: { badge: "border-gold/40 bg-gold/10 text-gold", dot: "bg-gold" },
 }
@@ -15,7 +16,7 @@ export default function StatusChip({ status }: { status: string }) {
     return (
         <span className={cn("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize tracking-wide", style.badge)}>
             <span className={cn("h-1.5 w-1.5 rounded-full", style.dot)} aria-hidden />
-            {status}
+            {status === "needs_verification" ? "Needs verification" : status}
         </span>
     )
 }

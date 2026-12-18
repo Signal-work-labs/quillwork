@@ -30,7 +30,7 @@ export default function Posts() {
 
     const reviewPosts = useMemo(() => (todo.data ?? []).filter((p) => p.status !== "approved"), [todo.data])
     const approvedPosts = useMemo(() => (todo.data ?? []).filter((p) => p.status === "approved"), [todo.data])
-    const failedCount = useMemo(() => (todo.data ?? []).filter((p) => p.status === "failed").length, [todo.data])
+    const failedCount = useMemo(() => (todo.data ?? []).filter((p) => p.status === "failed" || p.status === "needs_verification").length, [todo.data])
 
     const hashTab: Tab | null = !hash
         ? null
