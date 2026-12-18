@@ -11,33 +11,65 @@ from app.services.writing import URL, page_text
 MAX_BYTES, MAX_REDIRECTS = 2_000_000, 3
 
 
-async def _public_host(host: str, port: int) -> None:
+async def _public_host(host: str, port: int) -> list[str]:
     """Raise unless every address the host resolves to is public (no loopback, private, link-local, metadata, ...)."""
     try:
-        infos = await asyncio.to_thread(socket.getaddrinfo, host, port, type=socket.SOCK_STREAM)
-    except socket.gaierror:
+        infos = await asyncio.wait_for(asyncio.to_thread(socket.getaddrinfo, host, port, type=socket.SOCK_STREAM), timeout=5)
+    except (OSError, TimeoutError):
         raise ValueError(f"cannot resolve {host}") from None
+    addresses = []
     for info in infos:
-        ip = ipaddress.ip_address(info[4][0].split("%")[0])
-        if not ip.is_global or ip.is_multicast:
+        ip = ipaddress.ip_address(info[4][0])
+        if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped:
+            ip = ip.ipv4_mapped
+        if not ip.is_global or ip.is_multicast or ip.is_reserved or getattr(ip, "scope_id", None):
             raise ValueError(f"{host} is not a public address")
+        if str(ip) not in addresses:
+            addresses.append(str(ip))
+    if not addresses:
+        raise ValueError("no public address found")
+    return addresses
 
 
-async def check_url(url: str) -> None:
+async def check_url(url: str) -> list[str]:
     u = urllib.parse.urlparse(url)
-    if u.scheme not in ("http", "https") or not u.hostname:
+    if u.scheme not in ("http", "https") or not u.hostname or u.username is not None or u.password is not None:
         raise ValueError("only http and https links")
     if u.port not in (None, 80, 443):
         raise ValueError("only standard web ports")
-    await _public_host(u.hostname, u.port or (443 if u.scheme == "https" else 80))
+    return await _public_host(u.hostname, u.port or (443 if u.scheme == "https" else 80))
+
+
+class _PinnedTransport(httpx.AsyncBaseTransport):
+    def __init__(self, inner: httpx.AsyncBaseTransport | None = None):
+        self.inner = inner or httpx.AsyncHTTPTransport(
+            trust_env=False, limits=httpx.Limits(max_connections=10, max_keepalive_connections=0)
+        )
+
+    async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+        addresses = await check_url(str(request.url))
+        # Never resolve again at connect time. HTTP Host and certificate identity stay on the original name.
+        host = request.url.raw_host.decode("ascii")
+        for ip in addresses[:2]:
+            wire = httpx.Request(
+                request.method, request.url.copy_with(host=ip), headers=request.headers, stream=request.stream,
+                extensions={**request.extensions, "sni_hostname": host},
+            )
+            try:
+                return await self.inner.handle_async_request(wire)
+            except (httpx.ConnectError, httpx.ConnectTimeout) as exc:
+                failure = exc
+        raise failure
+
+    async def aclose(self) -> None:
+        await self.inner.aclose()
 
 
 async def read_link(url: str, transport: httpx.AsyncBaseTransport | None = None) -> str:
-    # shortcut: a host whose DNS answer changes between this check and the connect (DNS rebinding) could still slip
-    # through; pin the connection to the checked IP if links start being abused.
-    async with httpx.AsyncClient(timeout=15, follow_redirects=False, transport=transport, headers={"User-Agent": "Mozilla/5.0 (compatible; Quillwork/1.0)"}) as client:
+    headers = {"User-Agent": "Mozilla/5.0 (compatible; Quillwork/1.0)", "Accept-Encoding": "identity"}
+    async with httpx.AsyncClient(timeout=15, follow_redirects=False, trust_env=False,
+                                 transport=_PinnedTransport(transport), headers=headers) as client:
         for _ in range(MAX_REDIRECTS + 1):
-            await check_url(url)
             async with client.stream("GET", url) as r:
                 if r.is_redirect:
                     url = urllib.parse.urljoin(url, r.headers.get("location", ""))
@@ -46,12 +78,14 @@ async def read_link(url: str, transport: httpx.AsyncBaseTransport | None = None)
                 kind = r.headers.get("content-type", "").split(";")[0].strip().lower()
                 if kind not in ("text/html", "text/plain", "application/xhtml+xml"):
                     raise ValueError(f"not a web page ({kind or 'unknown type'})")
-                raw = b""
-                async for chunk in r.aiter_bytes():
-                    raw += chunk
+                if r.headers.get("content-encoding", "identity").lower() != "identity":
+                    raise ValueError("compressed response not supported")
+                raw = bytearray()
+                async for chunk in r.aiter_bytes(chunk_size=65536):
+                    raw.extend(chunk[:MAX_BYTES - len(raw)])
                     if len(raw) >= MAX_BYTES:
                         break
-                text = raw[:MAX_BYTES].decode(r.encoding or "utf-8", errors="replace")
+                text = raw.decode(r.encoding or "utf-8", errors="replace")
                 break
         else:
             raise ValueError("too many redirects")

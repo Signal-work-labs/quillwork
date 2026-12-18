@@ -5,13 +5,15 @@ import urllib.parse
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import RedirectResponse, Response
+from sqlalchemy import delete
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.deps import current_user, optional_user
-from app.core.security import SESSION_COOKIE, make_session, same_origin, sign, unsign
-from app.models import User
+from app.core.security import SESSION_COOKIE, make_session, same_origin, session_claims, session_fingerprint, sign, unsign
+from app.models import RevokedSession, User
 from app.services import accounts, oauth
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -93,7 +95,15 @@ async def google_callback(request: Request, state: str = "", code: str = "", err
 
 
 @router.post("/signout", dependencies=[Depends(same_origin)])
-async def signout():
+async def signout(request: Request, db: AsyncSession = Depends(get_db)):
+    token = request.cookies.get(SESSION_COOKIE)
+    claims = session_claims(token)
+    if token and claims:
+        await db.execute(delete(RevokedSession).where(RevokedSession.expires_at <= int(time.time())))
+        await db.execute(insert(RevokedSession).values(
+            fingerprint=session_fingerprint(token), expires_at=claims[2]
+        ).on_conflict_do_nothing())
+        await db.commit()
     r = Response(status_code=204)
     r.delete_cookie(SESSION_COOKIE, path="/")
     return r

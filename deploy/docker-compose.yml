@@ -88,7 +88,7 @@ services:
     entrypoint: ["sh", "-c"]
     command:
       - |
-        if [ -z "$$R2_BUCKET" ] || [ -z "$$RCLONE_CONFIG_R2_ACCESS_KEY_ID" ] || [ -z "$$RCLONE_CONFIG_R2_ENDPOINT" ]; then
+        if [ -z "$$R2_BUCKET" ] || [ -z "$$RCLONE_CONFIG_R2_ACCESS_KEY_ID" ] || [ -z "$$RCLONE_CONFIG_R2_ENDPOINT" ] || [ -z "$$RCLONE_CONFIG_R2_SECRET_ACCESS_KEY" ]; then
           echo "offsite backups off: set R2_BUCKET, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_ENDPOINT in deploy/.env"
           exec sleep 2147483647
         fi
