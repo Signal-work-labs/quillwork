@@ -26,3 +26,16 @@ uv run pytest                   # needs the Postgres above; tests never reach th
 ## OAuth redirect URIs
 Register `<PUBLIC_URL>/api/v1/auth/linkedin/callback` in the LinkedIn app and `<PUBLIC_URL>/api/v1/auth/google/callback`
 in the Google OAuth client. `PUBLIC_URL` is the address users open (the React app proxies `/api` to this server).
+
+### If a LinkedIn post needs verification
+
+A timeout or ambiguous create response doesn't mean LinkedIn rejected the post. Check the
+account's profile before taking any other publish action. If the post exists, copy the
+LinkedIn post link into Quillwork to record it in History. Quillwork doesn't verify the
+link against LinkedIn or add a first comment during manual confirmation; add the comment
+yourself if needed. If the post isn't there, confirm that you checked to return it to the
+unscheduled review queue. It won't be retried until you explicitly publish or schedule it.
+
+Apply Alembic migration 0006 before starting the updated API and scheduler. An interrupted
+publish is recovered into the verification queue by the scheduler; it is never automatically
+resent. Avoid overlapping old and new publisher processes during rollout.

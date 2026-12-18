@@ -3,6 +3,7 @@ import re
 import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from sqlalchemy import delete, func, select
@@ -27,6 +28,8 @@ from app.services.writing import (
 )
 
 EDITABLE = ("draft", "approved", "failed")
+IN_PROGRESS = (*EDITABLE, "publishing", "needs_verification")
+PUBLISH_UNCERTAIN = "LinkedIn may have published this post. Check your profile before retrying."
 
 
 class ActionError(ValueError):
@@ -94,6 +97,15 @@ def split_links(text: str) -> tuple[str, str | None]:
 
 
 async def publish(db: AsyncSession, user: User, post: Post) -> str:
+    if post.status not in EDITABLE:
+        raise ActionError("This post cannot be published again")
+    # The caller holds the row lock. Persist the claim before any network write so
+    # cancellation, process exit, or DB failure cannot leave an approved retry.
+    post.status, post.publish_started_at, post.error = "publishing", datetime.now(UTC), None
+    await db.commit()
+    await db.refresh(post, with_for_update=True)
+    if post.status != "publishing":
+        return PUBLISH_UNCERTAIN
     conn = await db.get(LinkedInConnection, user.id)
     profile = await db.get(Profile, user.id)
     body, links = split_links(post.text or "") if profile and profile.link_in_comment else (post.text, None)
@@ -101,9 +113,17 @@ async def publish(db: AsyncSession, user: User, post: Post) -> str:
         post.linkedin_id = await linkedin.publish(conn, body, image_path(post))
         post.status, post.published_at, post.error = "published", datetime.now(UTC), None
         msg = "Published to LinkedIn"
+    except linkedin.PublishUncertain:
+        post.status, post.error = "needs_verification", PUBLISH_UNCERTAIN
+        msg = PUBLISH_UNCERTAIN
     except linkedin.LinkedInError as e:
         post.status, post.error = "failed", str(e)[:500]
         msg = f"Publish failed: {e}"
+    if post.status != "needs_verification":
+        post.publish_started_at = None
+    # Settle the post before the optional comment. It is never safe to retry a
+    # successful post because the comment was interrupted.
+    await db.commit()
     if links and post.status == "published":
         try:
             await linkedin.comment(conn, post.linkedin_id, links)
@@ -111,8 +131,25 @@ async def publish(db: AsyncSession, user: User, post: Post) -> str:
         except linkedin.LinkedInError as e:  # the post is already live, so it stays published
             post.error = f"Published, but the link comment failed: {e}"[:500]
             msg += f". The link comment failed: {e}"
-    await db.commit()
+        await db.commit()
     return msg
+
+
+def linkedin_id_from_url(value: str) -> str:
+    try:
+        url = urlsplit(value.strip())
+    except ValueError:
+        raise ActionError("Paste a LinkedIn post link") from None
+    if url.scheme != "https" or url.netloc.lower() not in {"linkedin.com", "www.linkedin.com"}:
+        raise ActionError("Paste a LinkedIn post link")
+    path = unquote(url.path)
+    direct = re.fullmatch(r"/feed/update/(urn:li:(?:activity|share|ugcPost):[0-9]{1,30})/?", path)
+    if direct:
+        return direct[1]
+    friendly = re.fullmatch(r"/posts/[^/]+-activity-([0-9]{1,30})(?:-[A-Za-z0-9_-]+)?/?", path)
+    if friendly:
+        return f"urn:li:activity:{friendly[1]}"
+    raise ActionError("Use Copy link to post from the published LinkedIn post")
 
 
 def _drop_image(post: Post) -> None:
@@ -153,8 +190,30 @@ async def act(
     x_text: str | None = None,
     slot: datetime | None = None,
     local_slot: str | None = None,
+    linkedin_url: str | None = None,
+    checked_not_published: bool = False,
 ) -> str:
     """One action on a post the caller already loaded for this user (with a row lock). Returns a message, raises ActionError."""
+    if do in ("confirm_published", "confirm_not_published"):
+        if post.status != "needs_verification":
+            raise ActionError("This post is not awaiting verification")
+        if do == "confirm_published":
+            post.linkedin_id = linkedin_id_from_url(linkedin_url or "")
+            post.status = "published"
+            post.published_at = post.publish_started_at or datetime.now(UTC)
+            msg = "Recorded as published. No new post or comment was sent."
+        else:
+            if not checked_not_published:
+                raise ActionError("Confirm that you checked your LinkedIn profile")
+            # A draft is never picked up by the scheduler. A separate action
+            # must explicitly post or approve it again.
+            post.status, post.slot = "draft", None
+            msg = "Returned to unscheduled drafts. Nothing was posted."
+        post.error, post.publish_started_at = None, None
+        await db.commit()
+        return msg
+    if post.status in ("publishing", "needs_verification") and do not in ("x", "save_x"):
+        raise ActionError("Check the LinkedIn publish result before changing or retrying this post")
     if post.status == "published" and do not in ("x", "save_x"):
         raise ActionError("Already published")
     text = (text or "").strip() or None
@@ -251,7 +310,7 @@ async def suggest_ideas(db: AsyncSession, user: User, profile: Profile | None = 
         .order_by(Post.published_at.desc().nulls_last(), Post.id.desc()).limit(10)
     )).all()
     in_progress = (await db.execute(
-        base.where(Post.status.in_(EDITABLE)).order_by(Post.id.desc()).limit(10)
+        base.where(Post.status.in_(IN_PROGRESS)).order_by(Post.id.desc()).limit(10)
     )).all()
     queued = list((await db.execute(
         select(Idea.text).where(Idea.user_id == user.id).order_by(Idea.id).limit(30)

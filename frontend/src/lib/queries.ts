@@ -57,7 +57,9 @@ export function missingSetup(me: Me, p: Profile | undefined) {
 }
 
 export function usePosts(view: "todo" | "history") {
-    return useQuery({ queryKey: ["posts", view], queryFn: async () => (await api.get<Post[]>("/posts", { params: { view } })).data })
+    return useQuery({ queryKey: ["posts", view], queryFn: async () => (await api.get<Post[]>("/posts", { params: { view } })).data,
+        refetchInterval: (query) => query.state.data?.some((post) => post.status === "publishing") ? 15_000 : false,
+    })
 }
 
 /** One action on a post. Refreshes both lists and the calendar, since an action can move a post between them. */
@@ -74,6 +76,8 @@ export function usePostAction(id: number) {
             x_text?: string
             slot?: string
             local_slot?: string
+            linkedin_url?: string
+            checked_not_published?: boolean
         }) => (await api.post<{ message: string; post: Post }>(`/posts/${id}/${action}`, body)).data,
         onSettled: () => {
             qc.invalidateQueries({ queryKey: ["posts"] })

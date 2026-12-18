@@ -37,3 +37,5 @@ class ActionIn(BaseModel):
     x_text: str | None = Field(None, max_length=280)
     slot: datetime | None = None
     local_slot: str | None = Field(None, max_length=32)
+    linkedin_url: str | None = Field(None, max_length=2048)
+    checked_not_published: bool = False

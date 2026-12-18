@@ -17,6 +17,7 @@ from app.services.schedule import check_schedule, format_slot, upcoming_slots
 
 logger = logging.getLogger(__name__)
 
+STALE_PUBLISH = timedelta(minutes=10)
 GRACE = timedelta(hours=6)  # how late an approved post may still go out automatically
 SCHEDULER_LOCK_ID = 748_291_042  # Postgres advisory lock id so concurrent workers never double-run a tick
 
@@ -30,6 +31,7 @@ class TickResult:
     reminded: int = 0
     warned: int = 0
     skipped_lock: bool = False
+    needs_verification: int = 0
 
 
 @asynccontextmanager
@@ -146,6 +148,8 @@ async def _publish_one(session_factory: async_sessionmaker[AsyncSession], post_i
             if post.slot >= now - GRACE:
                 msg = await posts.publish(db, user, post)
                 await slack.send_text(user, msg)
+                if post.status == "needs_verification":
+                    await email.send(user, "Check whether your LinkedIn post went live", msg, f"/posts#post-{post.id}")
                 if post.status == "failed":
                     await email.send(user, "A LinkedIn post failed to publish", f"{msg}\n\nOpen it to post it now or skip it.")
                 return post.status
@@ -161,7 +165,29 @@ async def _publish_one(session_factory: async_sessionmaker[AsyncSession], post_i
             return None
 
 
-async def _publish_due(session_factory: async_sessionmaker[AsyncSession], now: datetime) -> tuple[int, int]:
+async def _recover_publish_attempts(session_factory: async_sessionmaker[AsyncSession], now: datetime) -> int:
+    async with session_factory() as db:
+        locked = (
+            select(Post.id)
+            .where(Post.status == "publishing", Post.publish_started_at <= now - STALE_PUBLISH)
+            .with_for_update(skip_locked=True)
+        )
+        res = await db.execute(
+            update(Post).where(Post.id.in_(locked)).values(status="needs_verification", error=posts.PUBLISH_UNCERTAIN)
+            .returning(Post.id, Post.user_id)
+        )
+        recovered = res.all()
+        await db.commit()
+        for post_id, user_id in recovered:
+            user = await db.get(User, user_id)
+            if user:
+                await slack.send_text(user, posts.PUBLISH_UNCERTAIN)
+                await email.send(user, "Check whether your LinkedIn post went live",
+                                 posts.PUBLISH_UNCERTAIN, f"/posts#post-{post_id}")
+        return len(recovered)
+
+
+async def _publish_due(session_factory: async_sessionmaker[AsyncSession], now: datetime) -> tuple[int, int, int]:
     async with session_factory() as db:
         post_ids = list(
             (
@@ -172,14 +198,16 @@ async def _publish_due(session_factory: async_sessionmaker[AsyncSession], now: d
                 )
             ).scalars()
         )
-    published = failed = 0
+    published = failed = needs_verification = 0
     for post_id in post_ids:
         outcome = await _publish_one(session_factory, post_id, now)
         if outcome == "published":
             published += 1
         elif outcome == "failed":
             failed += 1
-    return published, failed
+        elif outcome == "needs_verification":
+            needs_verification += 1
+    return published, failed, needs_verification
 
 
 async def _mark_missed(session_factory: async_sessionmaker[AsyncSession], now: datetime) -> int:
@@ -266,11 +294,12 @@ async def tick(
         if not acquired:
             return TickResult(skipped_lock=True)
         drafted = await _draft_upcoming(session_factory, now)
-        published, failed = await _publish_due(session_factory, now)
+        recovered = await _recover_publish_attempts(session_factory, now)
+        published, failed, uncertain = await _publish_due(session_factory, now)
         missed = await _mark_missed(session_factory, now)
         reminded = await _remind_due(session_factory, now)
         warned = await _warn_expiring(session_factory, now)
-    if drafted or published or failed or missed or reminded or warned:
+    if drafted or published or failed or missed or reminded or warned or recovered or uncertain:
         logger.info(
             "Scheduler tick: drafted=%s published=%s failed=%s missed=%s reminded=%s warned=%s",
             drafted,
@@ -280,7 +309,8 @@ async def tick(
             reminded,
             warned,
         )
-    return TickResult(drafted=drafted, published=published, failed=failed, missed=missed, reminded=reminded, warned=warned)
+    return TickResult(drafted=drafted, published=published, failed=failed, missed=missed, reminded=reminded, warned=warned,
+                      needs_verification=recovered + uncertain)
 
 
 async def run_forever(interval_seconds: int = 60) -> None:

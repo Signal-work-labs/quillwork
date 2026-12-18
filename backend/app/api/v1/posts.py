@@ -13,7 +13,7 @@ from app.models import Post, User
 from app.services import posts as svc
 
 router = APIRouter(prefix="/posts", tags=["posts"])
-Action = Literal["approve", "save", "skip", "regenerate", "post_now", "x", "save_x", "image", "image_remove", "reschedule"]
+Action = Literal["approve", "save", "skip", "regenerate", "post_now", "x", "save_x", "image", "image_remove", "reschedule", "confirm_published", "confirm_not_published"]
 
 
 async def owned(db: AsyncSession, user: User, post_id: int, lock: bool = False) -> Post:
@@ -29,9 +29,9 @@ async def owned(db: AsyncSession, user: User, post_id: int, lock: bool = False) 
 async def list_posts(view: Literal["todo", "history"] = "todo", user: User = Depends(current_user), db: AsyncSession = Depends(get_db)):
     q = select(Post).where(Post.user_id == user.id)
     if view == "todo":
-        q = q.where(Post.status.in_(svc.EDITABLE)).order_by(Post.slot)
+        q = q.where(Post.status.in_(svc.IN_PROGRESS)).order_by(Post.slot)
     else:
-        q = q.where(Post.status.not_in(svc.EDITABLE)).order_by(Post.slot.desc().nulls_last()).limit(50)
+        q = q.where(Post.status.not_in(svc.IN_PROGRESS)).order_by(Post.slot.desc().nulls_last()).limit(50)
     return [PostOut.of(p) for p in (await db.execute(q)).scalars()]
 
 
@@ -45,7 +45,8 @@ async def act(post_id: int, action: Action, body: ActionIn | None = None, user: 
               db: AsyncSession = Depends(get_db)):
     body = body or ActionIn()
     post = await owned(db, user, post_id, lock=True)  # locked: the scheduler can't publish it mid-edit
-    msg = await svc.act(db, user, post, action, body.text, body.feedback, body.x_text, body.slot, body.local_slot)
+    msg = await svc.act(db, user, post, action, body.text, body.feedback, body.x_text, body.slot, body.local_slot,
+                        linkedin_url=body.linkedin_url, checked_not_published=body.checked_not_published)
     await db.refresh(post)
     return ActionResult(message=msg, post=PostOut.of(post))
 
