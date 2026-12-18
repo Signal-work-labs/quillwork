@@ -68,3 +68,8 @@ docker compose exec backend python -m app.cli set-gemini-key --email friend@exam
    - Send `draft <idea>` to write a draft immediately for your next free slot.
    - Send `ideas` to list queued ideas, or `help` for commands.
    - Reply inside a draft's thread to regenerate that draft with your reply as feedback.
+
+### Security rollout
+- Apply the database migrations before replacing the backend. Normal sign-out now revokes that browser cookie without revoking other sessions. Existing cookies keep their original expiry; use **Sign out everywhere** if prior cookies may be exposed.
+- Deny application egress to private networks and cloud metadata at the network layer as a second line of defense for article links.
+- Offsite backup requires all four R2 settings. Use a private, least-privilege bucket and verify a restore on a disposable database before depending on it; this change does not enable or verify live backups.

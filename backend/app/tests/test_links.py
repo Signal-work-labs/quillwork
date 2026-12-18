@@ -45,7 +45,8 @@ async def test_redirect_to_internal_is_refused(dns):
     dns["public.example"], dns["internal.example"] = ["93.184.216.34"], ["10.0.0.7"]
 
     def handler(req):
-        if req.url.host == "public.example":
+        assert req.url.host == "93.184.216.34"
+        if req.headers["host"] == "public.example":
             return httpx.Response(302, headers={"location": "http://internal.example/admin"})
         return httpx.Response(200, html=PAGE)  # must never be reached
     with pytest.raises(ValueError, match="internal.example is not a public address"):
@@ -56,7 +57,9 @@ async def test_reads_public_page_and_follows_public_redirect(dns):
     dns["a.example"] = dns["b.example"] = ["93.184.216.34"]
 
     def handler(req):
-        if req.url.host == "a.example":
+        assert req.url.host == "93.184.216.34"
+        assert req.extensions["sni_hostname"] == req.headers["host"]
+        if req.headers["host"] == "a.example":
             return httpx.Response(301, headers={"location": "https://b.example/final"})
         return httpx.Response(200, html=PAGE)
     text = await links.read_link("https://a.example/", transport=httpx.MockTransport(handler))

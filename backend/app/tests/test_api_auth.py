@@ -1,6 +1,7 @@
+import time
 import urllib.parse
 
-from app.core.security import SESSION_COOKIE, decrypt
+from app.core.security import SESSION_COOKIE, decrypt, make_session
 from app.models import Post, User
 from app.services import oauth
 from app.tests.conftest import ORIGIN, signed_in
@@ -120,3 +121,17 @@ async def test_delete_account_removes_everything(client, make_user, db):
 
 async def test_unknown_host_refused(client):
     assert (await client.get("/api/health", headers={"Host": "attacker.example"})).status_code == 400
+
+async def test_signout_revokes_only_that_browser_session(client, make_user):
+    user = await make_user()
+    now = time.time()
+    first = make_session(user.id, user.session_version, now=now)
+    second = make_session(user.id, user.session_version, now=now)
+    assert first != second
+    client.cookies.set(SESSION_COOKIE, first)
+    assert (await client.get("/api/v1/account")).status_code == 200
+    assert (await client.post("/api/v1/auth/signout", headers=ORIGIN)).status_code == 204
+    client.cookies.set(SESSION_COOKIE, first)
+    assert (await client.get("/api/v1/account")).status_code == 401
+    client.cookies.set(SESSION_COOKIE, second)
+    assert (await client.get("/api/v1/account")).status_code == 200

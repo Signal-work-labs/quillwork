@@ -1,6 +1,7 @@
 """Signed cookies, encryption at rest, and the cross-site request check."""
 import hashlib
 import hmac
+import secrets
 import time
 
 from cryptography.fernet import Fernet, InvalidToken
@@ -27,17 +28,27 @@ def unsign(signed: str | None) -> str | None:
 
 def make_session(user_id: int, version: int, now: float | None = None) -> str:
     exp = int((time.time() if now is None else now) + get_settings().session_days * 86400)
-    return sign(f"{user_id}:{version}:{exp}")
+    return sign(f"{user_id}:{version}:{exp}:{secrets.token_urlsafe(24)}")
 
 
-def read_session(cookie: str | None, now: float | None = None) -> tuple[int, int] | None:
-    """(user id, session version) of a valid, unexpired session cookie. The version lets 'sign out everywhere' revoke."""
+def session_claims(cookie: str | None, now: float | None = None) -> tuple[int, int, int] | None:
+    """User ID, version and expiry of a valid cookie. Legacy cookies keep working until expiry."""
     parts = (unsign(cookie) or "").split(":")
-    if len(parts) != 3 or not all(p.isdigit() for p in parts):
+    if len(parts) not in (3, 4) or not all(p.isdigit() for p in parts[:3]):
         return None
     if int(parts[2]) <= (time.time() if now is None else now):
         return None
-    return int(parts[0]), int(parts[1])
+    return int(parts[0]), int(parts[1]), int(parts[2])
+
+
+
+def read_session(cookie: str | None, now: float | None = None) -> tuple[int, int] | None:
+    claims = session_claims(cookie, now)
+    return (claims[0], claims[1]) if claims else None
+
+
+def session_fingerprint(cookie: str) -> str:
+    return hashlib.sha256(cookie.encode()).hexdigest()
 
 
 def encrypt(plain: str) -> str:

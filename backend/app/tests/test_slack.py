@@ -288,3 +288,17 @@ async def test_scheduler_notifies_slack_on_draft_publish_and_reminder(db, slack_
     assert any(t.startswith("Draft #") for t in texts)
     assert "Published to LinkedIn" in texts
     assert any("live for an hour" in t for t in texts)
+
+
+
+async def test_slack_event_id_is_processed_only_once(client, db, slack_user, fake_slack_api, fake_ai):
+    u = await slack_user()
+    payload = {"type": "event_callback", "event_id": "Ev123",
+               "event": {"type": "message", "channel_type": "im", "channel": "D1",
+                         "user": u.slack_user_id, "text": "A new post idea"}}
+    url = f"/api/v1/slack/{u.slack_webhook_token}/events"
+    for indent in (None, 2):
+        body = json.dumps(payload, indent=indent).encode()
+        r = await client.post(url, content=body, headers=slack_headers(SIGNING_SECRET, body))
+        assert r.status_code == 200
+    assert len(fake_slack_api) == 1
