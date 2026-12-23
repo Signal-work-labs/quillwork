@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Official Python 3.13.18, same interpreter version as the prior Debian image.
 # Both runtime and tests use the same image and signed Alpine package updates.
-FROM python:3.13.18-alpine3.24@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e AS base
+FROM python:3.15.3-alpine3.24@sha256:8dd93c7c85ffa0a934cdbc771f47a0ed90866abb0a0a06ecc3a158764db1d9f1 AS base
 RUN apk upgrade --no-cache && apk add --no-cache tzdata \
     && addgroup -g 1000 quill && adduser -D -u 1000 -G quill quill \
     && mkdir -p /data && chown quill:quill /data
