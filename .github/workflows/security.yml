@@ -67,6 +67,9 @@ jobs:
           test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' quillwork-candidate:ci)" = linux/arm64
           mkdir "$RUNNER_TEMP/image-scan"
           docker save quillwork-candidate:ci -o "$RUNNER_TEMP/image-scan/candidate.tar"
+          # Grype runs as a separate non-root UID. Share only this ephemeral archive.
+          chmod 0755 "$RUNNER_TEMP/image-scan"
+          chmod 0444 "$RUNNER_TEMP/image-scan/candidate.tar"
       - name: Scan exact candidate image
         run: |
           # Official Grype image from anchore/grype v0.124.0, pinned to its OCI digest.
