@@ -107,8 +107,11 @@ jobs:
             --env "DATABASE_URL=$db_url" --env SECRET_KEY=ci-test-only \
             --env "ENCRYPTION_KEY=$key" --env SCHEDULER_ENABLED=false \
             quillwork-candidate:ci upgrade head
+          # The production .dockerignore excludes app/tests. Mount only tracked tests, read-only.
           docker run --rm --network quillwork-test --entrypoint pytest \
-            --env "TEST_DATABASE_URL=$db_url" quillwork-backend-test:ci -q
+            --mount "type=bind,source=$GITHUB_WORKSPACE/backend/app/tests,target=/app/app/tests,readonly" \
+            --env PYTHONDONTWRITEBYTECODE=1 --env "TEST_DATABASE_URL=$db_url" \
+            quillwork-backend-test:ci -q app/tests
       - name: Scan exact candidate image
         run: |
           # Official Grype image from anchore/grype v0.124.0, pinned to its OCI digest.
