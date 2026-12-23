@@ -75,6 +75,40 @@ jobs:
         run: |
           docker run --rm --network none quillwork-candidate:ci nginx -t
           docker run --rm --network none --entrypoint sh quillwork-candidate:ci -ec 'test -s /usr/share/nginx/html/index.html'
+      - name: Verify backend migration and run full tests against disposable Postgres
+        if: matrix.context == 'backend'
+        run: |
+          # Build the CI-only derivative; production excludes the test tooling.
+          docker build --platform linux/arm64 --target test --tag quillwork-backend-test:ci backend
+          docker run --rm --network none --entrypoint python quillwork-candidate:ci -c '
+          import os
+          import asyncpg, cffi, cryptography, greenlet, httptools, pydantic_core, uvloop, watchfiles
+          from zoneinfo import ZoneInfo
+          assert os.getuid() == 1000
+          assert ZoneInfo("Asia/Calcutta") and ZoneInfo("America/New_York")
+          '
+          # No host port, no production credentials/data, and no external network egress.
+          docker network create --internal quillwork-test
+          trap 'docker rm -f quillwork-test-db >/dev/null 2>&1 || true; docker network rm quillwork-test >/dev/null 2>&1 || true' EXIT
+          docker run --detach --name quillwork-test-db --network quillwork-test \
+            --env POSTGRES_USER=quillwork --env POSTGRES_PASSWORD=quillwork \
+            --env POSTGRES_DB=quillwork_test \
+            postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+          for attempt in $(seq 1 60); do
+            if docker exec quillwork-test-db pg_isready -q -h 127.0.0.1 -U quillwork -d quillwork_test; then break; fi
+            sleep 1
+          done
+          docker exec quillwork-test-db pg_isready -q -h 127.0.0.1 -U quillwork -d quillwork_test
+          db_ip="$(docker inspect --format '{{(index .NetworkSettings.Networks "quillwork-test").IPAddress}}' quillwork-test-db)"
+          test -n "$db_ip"
+          db_url="postgresql+asyncpg://quillwork:quillwork@$db_ip:5432/quillwork_test"
+          key="$(docker run --rm --network none --entrypoint python quillwork-candidate:ci -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')"
+          docker run --rm --network quillwork-test --entrypoint alembic \
+            --env "DATABASE_URL=$db_url" --env SECRET_KEY=ci-test-only \
+            --env "ENCRYPTION_KEY=$key" --env SCHEDULER_ENABLED=false \
+            quillwork-candidate:ci upgrade head
+          docker run --rm --network quillwork-test --entrypoint pytest \
+            --env "TEST_DATABASE_URL=$db_url" quillwork-backend-test:ci -q
       - name: Scan exact candidate image
         run: |
           # Official Grype image from anchore/grype v0.124.0, pinned to its OCI digest.
