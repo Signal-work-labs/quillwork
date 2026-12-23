@@ -44,5 +44,11 @@ https://secdb.alpinelinux.org/v3.24/main.json.
 The backend Debian trixie scan also reported high/critical advisories without
 a vendor fix, e.g. CVE-2026-151129 and CVE-2026-151128 in perl-base.
 https://security-tracker.debian.org/tracker/source-package/perl lists these as
-vulnerable. Keep the backend gate blocking. Switching Python's libc/distribution
-would need separate compatibility validation. No exceptions are added.
+vulnerable. The candidate now uses official Python 3.13.18 Alpine 3.24 (same
+Python version), with signed distro updates and UID/GID 1000 retained. All
+locked native Python dependencies and Ruff have ARM64 musllinux wheels.
+The ARM64 pipeline verifies imports and legacy timezone aliases on the production
+image, applies migrations to a disposable isolated Postgres, then runs the
+entire existing test suite in a separate CI-only derivative. Production remains
+the default target and excludes test tooling. Do not merge if either tests or
+vulnerability scans fail. No exceptions are added.
