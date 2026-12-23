@@ -1,0 +1,77 @@
+name: Security checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '37 4 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  backend-dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.11.21"
+      - name: Scan locked runtime and development dependencies
+        run: |
+          uv export --locked --all-groups --no-emit-project --no-hashes --format requirements-txt -o "$RUNNER_TEMP/quillwork-requirements.txt"
+          uvx --python 3.13 pip-audit==2.10.1 --strict --disable-pip --no-deps -r "$RUNNER_TEMP/quillwork-requirements.txt"
+
+  frontend-dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+      - name: Scan locked runtime and development dependencies
+        run: |
+          corepack pnpm install --lockfile-only --frozen-lockfile --ignore-scripts
+          corepack pnpm audit --audit-level low
+
+  container-vulnerabilities:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        context: [backend, frontend]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Build candidate image
+        env:
+          CONTEXT: ${{ matrix.context }}
+        run: |
+          docker build --pull --tag quillwork-candidate:ci "$CONTEXT"
+          mkdir "$RUNNER_TEMP/image-scan"
+          docker save quillwork-candidate:ci -o "$RUNNER_TEMP/image-scan/candidate.tar"
+      - name: Scan exact candidate image
+        run: |
+          # Official Grype image from anchore/grype v0.124.0, pinned to its OCI digest.
+          # No privileged mode, Docker socket, repository, credentials or writeable input mount.
+          docker run --rm \
+            --cap-drop=ALL --security-opt=no-new-privileges \
+            --env GRYPE_DB_REQUIRE_UPDATE_CHECK=true \
+            --mount "type=bind,source=$RUNNER_TEMP/image-scan,target=/scan,readonly" \
+            ghcr.io/anchore/grype:v0.124.0@sha256:4a04a5aa499cf7b31034a7a64adc098d642ab35b76535db878503dfacf8e9a77 \
+            docker-archive:/scan/candidate.tar --fail-on high
