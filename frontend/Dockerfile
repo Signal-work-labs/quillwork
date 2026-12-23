@@ -8,7 +8,7 @@ COPY . .
 RUN pnpm run build
 
 # Official stable Nginx slim: the proxy/static config needs no image-filter, XSLT, or GeoIP modules.
-FROM nginx:1.30.9-alpine3.24-slim@sha256:2192246648c6f5e77d39051cc572201eca0eb006a4bad0347eeab4768415b682
+FROM nginx:1.31-alpine3.24-slim@sha256:16e1ee2677b0d3bd86f318c5d92e53e77fd84ee60a51313f712b805367059865
 # Apply vendor-signed package updates within this supported Alpine release.
 RUN apk upgrade --no-cache
 COPY nginx.conf /etc/nginx/conf.d/default.conf
