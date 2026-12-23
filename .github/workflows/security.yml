@@ -70,6 +70,11 @@ jobs:
           # Grype runs as a separate non-root UID. Share only this ephemeral archive.
           chmod 0755 "$RUNNER_TEMP/image-scan"
           chmod 0444 "$RUNNER_TEMP/image-scan/candidate.tar"
+      - name: Verify frontend proxy and static entry point
+        if: matrix.context == 'frontend'
+        run: |
+          docker run --rm --network none quillwork-candidate:ci nginx -t
+          docker run --rm --network none --entrypoint sh quillwork-candidate:ci -ec 'test -s /usr/share/nginx/html/index.html'
       - name: Scan exact candidate image
         run: |
           # Official Grype image from anchore/grype v0.124.0, pinned to its OCI digest.

@@ -26,3 +26,23 @@ For a blocked advisory, update the affected locked dependency or base image,
 verify the upstream release, and rerun the PR. If no patched release exists,
 leave the check failing rather than silently bypass it. These checks detect
 known vulnerabilities; they do not prove the absence of undiscovered flaws.
+
+
+## December 23, 2026: base image remediation
+
+The previous frontend image scan found fixable vulnerabilities in Alpine libraries
+and extra modules shipped with the full Nginx image. Use the official stable
+Nginx 1.30.9 Alpine 3.24 slim variant (the frontend needs only static files and
+the built-in reverse proxy) and apply signed Alpine updates from its existing
+repositories. The ARM64 candidate smoke check validates its proxy config and
+static entry point. Alpine's published ARM64 package index and security database
+contain, among others, the fixes for CVE-2026-111497, CVE-2026-94265,
+CVE-2026-125350, CVE-2026-75803 and CVE-2026-4738:
+https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/ and
+https://secdb.alpinelinux.org/v3.24/main.json.
+
+The backend Debian trixie scan also reported high/critical advisories without
+a vendor fix, e.g. CVE-2026-151129 and CVE-2026-151128 in perl-base.
+https://security-tracker.debian.org/tracker/source-package/perl lists these as
+vulnerable. Keep the backend gate blocking. Switching Python's libc/distribution
+would need separate compatibility validation. No exceptions are added.
