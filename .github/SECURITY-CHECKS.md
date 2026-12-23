@@ -3,7 +3,12 @@
 The Security checks workflow runs on PRs, pushes to main, weekly, and manually.
 Each job fails on audit errors; the package audits report known advisories in
 the committed lockfiles, including development dependencies. The container jobs
-build both Dockerfiles and scan their saved images (OS and application packages).
+build both Dockerfiles on ARM64, assert the image architecture matches production,
+and scan their saved images (OS and application packages). The base and builder
+images retain their existing tags with the corresponding official multi-platform
+OCI digest pinned, so CI and subsequent builds use the same base manifests.
+Dependabot proposes Dockerfile tag/digest updates. OS packages installed during
+builds are still resolved by the distribution, and the candidate scan covers them.
 Grype prints findings and exits non-zero for HIGH or CRITICAL severity, including
 unfixed findings. No ignore lists or continue-on-error settings are used.
 
