@@ -48,7 +48,8 @@ jobs:
           corepack pnpm audit --audit-level low
 
   container-vulnerabilities:
-    runs-on: ubuntu-latest
+    # Match the production VPS architecture; never substitute an amd64 image.
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -62,7 +63,8 @@ jobs:
         env:
           CONTEXT: ${{ matrix.context }}
         run: |
-          docker build --pull --tag quillwork-candidate:ci "$CONTEXT"
+          docker build --pull --platform linux/arm64 --tag quillwork-candidate:ci "$CONTEXT"
+          test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' quillwork-candidate:ci)" = linux/arm64
           mkdir "$RUNNER_TEMP/image-scan"
           docker save quillwork-candidate:ci -o "$RUNNER_TEMP/image-scan/candidate.tar"
       - name: Scan exact candidate image
