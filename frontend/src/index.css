@@ -98,31 +98,32 @@
     --radius: 0.5rem;
   }
 
-  /* Dark keeps the light theme's warm paper and sage: charcoal surfaces, sage actions, cream text. */
+  /* Neutral charcoal (zinc-like greys); sage only on actions, links and focus. */
   .dark {
-    --background: 60 5% 8%;
-    --foreground: 45 20% 90%;
-    --card: 60 4% 12%;
-    --card-foreground: 45 20% 90%;
-    --popover: 60 4% 12%;
-    --popover-foreground: 45 20% 90%;
+    --background: 240 5% 7%;
+    --foreground: 240 5% 93%;
+    --card: 240 6% 10%;
+    --card-foreground: 240 5% 93%;
+    --popover: 240 6% 10%;
+    --popover-foreground: 240 5% 93%;
     --primary: 102 22% 66%;
-    --primary-foreground: 105 25% 12%;
-    --secondary: 60 4% 10.5%;
-    --secondary-foreground: 45 20% 90%;
-    --muted: 60 4% 16%;
-    --muted-foreground: 50 6% 66%;
-    --accent: 102 12% 19%;
-    --accent-foreground: 101 25% 86%;
-    --destructive: 5 75% 70%;
-    --destructive-foreground: 5 60% 12%;
-    --border: 60 4% 21%;
-    --input: 60 4% 27%;
+    --primary-foreground: 105 25% 10%;
+    --secondary: 240 5% 8.5%;
+    --secondary-foreground: 240 5% 93%;
+    --muted: 240 4% 14%;
+    --muted-foreground: 240 5% 68%;
+    --accent: 240 4% 16%;
+    --accent-foreground: 240 5% 93%;
+    --destructive: 0 85% 71%;
+    --destructive-foreground: 0 60% 12%;
+    --border: 240 4% 18%;
+    --input: 240 4% 42%;
     --ring: 102 22% 66%;
-    --gold: 28 60% 66%;
-    --success: 128 30% 62%;
-    --info: 50 6% 66%;
+    --gold: 38 70% 64%;
+    --success: 142 45% 58%;
+    --info: 240 5% 68%;
   }
+
 
   * {
     @apply border-border;
