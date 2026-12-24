@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { api } from "@/lib/api"
 import { useIdeas, useMe } from "@/lib/queries"
+import { Link } from "react-router-dom"
 
 export default function Ideas() {
     const qc = useQueryClient()
@@ -28,7 +29,11 @@ export default function Ideas() {
 
             <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
                 <div className="lg:col-span-5">
-                    <Panel id="add" title="Add or generate ideas" description="Draft immediately, queue multiple lines, or ask Gemini for fresh angles.">
+                        <Panel
+                        id="add"
+                        title="Add or generate ideas"
+                        description="Draft immediately, queue multiple lines, or ask Gemini for fresh angles."
+                    >
                         <IdeaComposer />
                     </Panel>
                 </div>
@@ -51,13 +56,21 @@ export default function Ideas() {
                             <PanelSkeleton rows={4} />
                         ) : !data?.length ? (
                             <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-                                <div className="mb-3 rounded-full border bg-muted/50 p-3 text-muted-foreground">
+                                <div className="mb-4 rounded-full border bg-muted/50 p-3 text-muted-foreground">
                                     <Lightbulb className="h-5 w-5" aria-hidden />
                                 </div>
                                 <p className="text-sm font-medium text-foreground">Your idea queue is empty</p>
                                 <p className="mt-1 max-w-sm text-xs text-muted-foreground">
                                     Upcoming scheduled drafts will automatically rotate through your configured topics until you save new ideas.
                                 </p>
+                                <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+                                    <Button
+                                        asChild
+                                        className="min-h-9"
+                                    >
+                                        <Link to="/ideas#add">Draft your first idea</Link>
+                                    </Button>
+                                </div>
                             </div>
                         ) : (
                             <ol className="divide-y">

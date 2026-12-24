@@ -227,8 +227,10 @@ export default function AppLayout() {
                     </div>
                     <div className="ml-auto flex items-center gap-2.5">
                         <Button asChild size="sm" variant="outline" className="hidden sm:inline-flex">
-                            <Link to="/#new-idea">
-                                <Plus className="h-3.5 w-3.5" aria-hidden /> New draft
+                            <Link to="/ideas#add" aria-label="Create a new draft">
+                                <span className="inline-flex items-center gap-1">
+                                    <Plus className="h-3.5 w-3.5" aria-hidden /> New draft
+                                </span>
                             </Link>
                         </Button>
                         <ThemeToggle />
