@@ -1,5 +1,3 @@
 export default function Logo({ className = "h-8 w-8" }: { className?: string }) {
-    return (
-        <img src={import.meta.env.BASE_URL + "logo.svg"} alt="" aria-hidden="true" className={className} />
-    )
+    return <span aria-hidden="true" className={`inline-flex shrink-0 items-center justify-center rounded-md bg-primary font-serif font-bold text-primary-foreground ${className}`}>Q</span>
 }

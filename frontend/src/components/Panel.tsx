@@ -20,11 +20,11 @@ export default function Panel({
     className?: string
 }) {
     return (
-        <section aria-labelledby={id} className={cn("rounded-xl border bg-card shadow-subtle", className)}>
+        <section aria-labelledby={id} className={cn("rounded-lg border bg-card", className)}>
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/60 px-5 py-4">
                 <div className="min-w-0 space-y-0.5">
                     <div className="flex flex-wrap items-center gap-2">
-                        <h2 id={id} className="scroll-mt-24 text-[15px] font-semibold tracking-tight text-foreground">{title}</h2>
+                        <h2 id={id} className="scroll-mt-24 qw-section-heading text-foreground">{title}</h2>
                         {badge}
                     </div>
                     {description && <p className="text-xs leading-relaxed text-muted-foreground">{description}</p>}

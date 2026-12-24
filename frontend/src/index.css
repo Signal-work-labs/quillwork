@@ -41,9 +41,9 @@
   --radius-sm: calc(var(--radius) - 4px);
 
   --font-sans:
-    Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+    Lato, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
 
-  --shadow-subtle: 0 1px 2px 0 rgb(15 23 42 / 0.04);
+  --shadow-subtle: 0 0 0 transparent;
   --shadow-elevated:
     0 10px 30px -10px rgb(15 23 42 / 0.12), 0 1px 3px 0 rgb(15 23 42 / 0.05);
 }
@@ -67,48 +67,35 @@
 }
 
 @utility sidebar {
-  --background: 222 44% 24%;
-  --foreground: 220 30% 97%;
-  --card: 222 44% 20%;
-  --primary: 222 48% 13%;
-  --primary-foreground: 0 0% 100%;
-  --muted: 222 38% 30%;
-  --muted-foreground: 220 25% 80%;
-  --accent: 222 40% 28%;
-  --border: 222 35% 32%;
-  --gold: 43 90% 58%;
-  --success: 152 55% 58%;
-  --destructive: 0 85% 72%;
+  background: hsl(var(--secondary));
   color: hsl(var(--foreground));
-  background: linear-gradient(hsl(222 44% 20%), hsl(220 44% 28%));
 }
 
-/* Quillwork Enterprise Design Tokens: crisp alabaster & obsidian navy surfaces, deep navy ink, warm gold brand accent. */
 @layer base {
   :root {
-    --background: 210 25% 97.5%;
-    --foreground: 222 40% 12%;
-    --card: 0 0% 100%;
-    --card-foreground: 222 40% 12%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 40% 12%;
-    --primary: 222 48% 18%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 214 20% 94%;
-    --secondary-foreground: 222 40% 14%;
-    --muted: 214 20% 94%;
-    --muted-foreground: 215 16% 44%;
-    --accent: 214 24% 94%;
-    --accent-foreground: 222 40% 14%;
-    --destructive: 0 65% 48%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 214 20% 89%;
-    --input: 214 20% 87%;
-    --ring: 38 88% 46%;
-    --gold: 38 88% 46%;
-    --success: 155 64% 34%;
-    --info: 217 75% 48%;
-    --radius: 0.625rem;
+    --background: 48.00 26.32% 96.27%;
+    --foreground: 100.00 8.11% 14.51%;
+    --card: 0.00 0.00% 100.00%;
+    --card-foreground: 100.00 8.11% 14.51%;
+    --popover: 0.00 0.00% 100.00%;
+    --popover-foreground: 100.00 8.11% 14.51%;
+    --primary: 104.44 15.25% 34.71%;
+    --primary-foreground: 0.00 0.00% 100.00%;
+    --secondary: 45.00 25.00% 93.73%;
+    --secondary-foreground: 100.00 8.11% 14.51%;
+    --muted: 48.00 20.83% 90.59%;
+    --muted-foreground: 97.50 4.65% 33.73%;
+    --accent: 101.54 25.49% 90.00%;
+    --accent-foreground: 106.96 27.71% 16.27%;
+    --destructive: 4.76 61.17% 40.39%;
+    --destructive-foreground: 0.00 0.00% 100.00%;
+    --border: 45.00 14.63% 83.92%;
+    --input: 44.00 13.76% 78.63%;
+    --ring: 104.44 15.25% 34.71%;
+    --gold: 17.33 46.88% 37.65%;
+    --success: 128.78 26.11% 30.78%;
+    --info: 97.50 4.65% 33.73%;
+    --radius: 0.5rem;
   }
 
   .dark {
@@ -150,187 +137,67 @@
 
   body {
     @apply bg-background text-foreground antialiased selection:bg-gold/20 selection:text-foreground;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    font-family: Lato, ui-sans-serif, system-ui, sans-serif;
   }
 }
 
-@layer utilities {
-  .enterprise-grid-bg {
-    background-image:
-      linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
-    background-size: 32px 32px;
-  }
-
-  /* The navy sidebar, in both themes: the same components, with the theme variables re-set for a dark surface. */
-}
-
-/* Signalwork editorial surface; leave the rest of Quillwork on its existing theme. */
-.qw-editorial, .qw-post {
-  --background: 48 22% 95.5%;  /* paper */
-  --foreground: 153 16% 11%;
-  --card: 0 0% 100%;
-  --primary: 5 51% 40%;       /* oxblood */
-  --primary-foreground: 0 0% 100%;
-  --muted: 48 17% 92%;
-  --muted-foreground: 145 7% 34%;
-  --accent: 16 61% 94%;
-  --accent-foreground: 5 55% 33%;
-  --border: 86 9% 85%;
-  --input: 142 5% 43%;
-  --ring: 5 51% 40%;
-  --gold: 36 100% 23%;
-  color: hsl(var(--foreground));
-}
-
-.dark :is(.qw-editorial, .qw-post) {
-  --background: 150 13% 9%;
-  --foreground: 72 19% 95%;
-  --card: 143 13% 12%;
-  --primary: 8 100% 81%;
-  --primary-foreground: 147 13% 9%;
-  --muted: 149 11% 18%;
-  --muted-foreground: 132 7% 73%;
-  --accent: 6 34% 21%;
-  --accent-foreground: 10 100% 90%;
-  --border: 145 10% 25%;
-  --input: 139 7% 58%;
-  --ring: 8 100% 81%;
-  --gold: 37 100% 77%;
-}
-
-.qw-editorial {
-  display: grid;
-  gap: 1.5rem;
-  padding: clamp(.75rem, 2vw, 1.5rem);
-  border: 1px solid hsl(var(--border));
-  border-radius: 12px;
-  background: hsl(var(--background));
-}
-
-.qw-queue-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .25rem;
-  align-items: center;
-}
-
-.qw-post :is(button, [role="button"], a.inline-flex, input:not([type="hidden"]), summary),
-.qw-editorial > header :is(button, a) {
-  min-height: 44px;
-}
-
-.qw-post :is(button, summary, a):focus-visible,
-.qw-queue-filters button:focus-visible {
-  outline: 2px solid hsl(var(--ring));
-  outline-offset: 2px;
-}
-
-.qw-queue-filters button[aria-pressed="true"],
-.qw-post button[aria-pressed="true"] {
-  box-shadow: inset 0 0 0 1px hsl(var(--ring));
-}
-
-.qw-post-header {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1rem;
-  border-bottom: 1px solid hsl(var(--border));
-  padding: clamp(.875rem, 2.2vw, 1.5rem);
-}
-
-.qw-post-kicker, .qw-post-label {
-  font-size: .8125rem;
-  font-weight: 650;
-  line-height: 1.4;
-}
-
-.qw-post-kicker {
-  color: hsl(var(--accent-foreground));
-  letter-spacing: .06em;
-  text-transform: uppercase;
-}
-
-.qw-post-title {
-  font: 600 clamp(1.15rem, 2vw, 1.5rem)/1.25 Georgia, "Times New Roman", serif;
-  overflow-wrap: anywhere;
-}
-
-.qw-post-time {
-  color: hsl(var(--muted-foreground));
-  font: .75rem/1.45 ui-monospace, SFMono-Regular, Consolas, monospace;
-}
-
-.qw-post-body {
-  display: grid;
-  gap: 1rem;
-  padding: clamp(.875rem, 2.2vw, 1.5rem);
-  container-type: inline-size;
-}
-
-.qw-post-layout {
-  display: grid;
-  gap: 1.25rem;
-  align-items: start;
-  min-width: 0;
-}
-
-@container (min-width: 47rem) {
-  .qw-post-layout-review {
-    grid-template-columns: minmax(0, 2.4fr) minmax(15rem, 1fr);
+/* Stitch editorial workspace: paper, ink, olive and terracotta.
+   Retain the user's optional dark preference without replacing real controls. */
+@layer base {
+  h1, h2, .qw-wordmark { font-family: "Crimson Pro", Georgia, serif; }
+  h1, h2 { letter-spacing: -.015em; }
+  :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+  button, [role="button"], input:not([type="checkbox"]):not([type="radio"]), select { min-height: 44px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   }
 }
 
-.qw-post-copy {
-  font: 1.0625rem/1.65 Georgia, "Times New Roman", serif;
-  overflow-wrap: anywhere;
+.qw-wordmark { font-size: 1.375rem; font-weight: 700; }
+.qw-page-heading { font: 600 clamp(1.875rem, 3vw, 2.25rem)/1.15 "Crimson Pro", Georgia, serif; }
+.qw-section-heading { font: 600 1.375rem/1.25 "Crimson Pro", Georgia, serif; }
+.qw-editorial { display:grid; gap:1.5rem; max-width: 56rem; margin-inline:auto; }
+.qw-queue-filters {display:flex; flex-wrap:wrap; gap:1.25rem; align-items:center;}
+.qw-queue-filters button { border-bottom:2px solid transparent; border-radius:0; padding-inline:0; }
+.qw-queue-filters button[aria-pressed="true"] { border-bottom-color:hsl(var(--primary)); color:hsl(var(--foreground)); background:transparent; }
+.qw-post-header {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:1rem;border-bottom:1px solid hsl(var(--border));padding:1.25rem;}
+.qw-post-kicker,.qw-post-label {font-size:.8125rem;font-weight:700;line-height:1.4;}
+.qw-post-kicker {color:hsl(var(--muted-foreground));}
+.qw-post-title {font:600 1.375rem/1.25 "Crimson Pro",Georgia,serif;overflow-wrap:anywhere;}
+.qw-post-time,.qw-mono {color:hsl(var(--muted-foreground));font:.75rem/1.5 "Spline Sans Mono",ui-monospace,monospace;}
+.qw-post-body {display:grid; gap:1.25rem; padding:clamp(.875rem,2.2vw,1.5rem); container-type:inline-size;}
+.qw-post-layout {display:grid;gap:1.25rem;align-items:start;min-width:0;}
+@container (min-width:44rem) {.qw-post-layout-review {grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);}}
+.qw-post-copy {font:400 1rem/1.65 Lato,system-ui,sans-serif;overflow-wrap:anywhere;}
+.qw-post-input {min-height:16rem;border-radius:6px;padding:1rem;}
+.qw-post-preview {padding:1.25rem;overflow-wrap:anywhere;}
+.qw-post-review {display:grid;gap:.75rem;min-width:0;padding:1rem;border:1px solid hsl(var(--border));border-radius:8px;background:hsl(var(--secondary));}
+.qw-post-publication {display:grid;gap:.5rem;padding-top:.75rem;border-top:1px solid hsl(var(--border));}
+.qw-post-tools {border:1px solid hsl(var(--border));background:hsl(var(--secondary));padding:1rem;border-radius:8px;}
+.qw-post-tools summary {cursor:pointer;padding-block:.5rem;font-weight:700;font-size:.875rem;}
+.qw-post-tools summary span {margin-inline-start:.375rem;font-size:.8125rem;font-weight:400;}
+.qw-bottom-nav {padding-bottom:env(safe-area-inset-bottom,0px);}
+.qw-queue-card {padding:clamp(1rem,2vw,1.5rem);display:grid;gap:.75rem;}
+.qw-queue-card[data-status="failed"],.qw-queue-card[data-status="needs_verification"] {border-color:hsl(var(--destructive)/.45);}
+.qw-queue-card p {overflow-wrap:anywhere;}
+.qw-card-actions {display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;border-top:1px solid hsl(var(--border));padding-top:.75rem;}
+
+@media(min-width: 780px) {
+  .qw-quick-composer:not(:has(input[type="datetime-local"])) { grid-template-columns:minmax(0,1fr) auto; align-items:start; }
+  .qw-quick-composer > :not(textarea):not(.qw-quick-actions) { grid-column:1/-1; }
+  .qw-quick-composer .qw-quick-actions { justify-content:flex-end; }
+}
+.qw-quick-composer textarea { min-height:44px; resize:vertical; }
+.qw-quick-composer textarea::placeholder { color:hsl(var(--muted-foreground)); }
+
+@media(max-width:1023px) {
+ .qw-mobile-editor .qw-post-header { padding: .875rem; gap:.5rem; }
+ .qw-mobile-editor .qw-post-header .qw-post-title { font-size:1.2rem; }
+ .qw-mobile-editor .qw-post-body { padding: .75rem; }
+ .qw-mobile-editor .qw-post-input { min-height:15rem; }
+ .qw-mobile-editor .qw-bottom-nav {padding-bottom:max(.75rem,env(safe-area-inset-bottom));}
+ .qw-mobile-editor .qw-bottom-nav button {padding-inline:.5rem;font-size:.8125rem;}
 }
 
-.qw-post-input {
-  min-height: 13rem;
-  border-radius: 6px;
-  padding: .875rem;
-}
-
-.qw-post-preview {
-  padding: clamp(.875rem, 2vw, 1.5rem);
-}
-
-.qw-post-review {
-  display: grid;
-  gap: .75rem;
-  min-width: 0;
-  padding: .875rem;
-  border: 1px solid hsl(var(--border));
-  border-radius: 12px;
-  background: hsl(var(--background));
-}
-
-.qw-post-publication {
-  display: grid;
-  gap: .5rem;
-  padding-top: .75rem;
-  border-top: 1px solid hsl(var(--border));
-}
-
-.qw-post-tools {
-  border-block: 1px solid hsl(var(--border));
-  padding-inline: .25rem;
-}
-
-.qw-post-tools summary {
-  cursor: pointer;
-  padding-block: .6875rem;
-  color: hsl(var(--foreground));
-  font-size: .875rem;
-  font-weight: 600;
-  line-height: 1.45;
-}
-
-.qw-post-tools summary span {
-  margin-inline-start: .375rem;
-  font-size: .8125rem;
-  font-weight: normal;
-}
+/* Links styled as buttons need the same touch target as real buttons. */
+:is(.qw-post,.qw-queue-card,.qw-editorial) a.inline-flex { min-height:44px; }

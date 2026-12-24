@@ -7,7 +7,7 @@ import { Input, Textarea } from "@/components/ui/input"
 import { api, errorMessage, type Post } from "@/lib/api"
 
 /** Write a draft now (default next slot or custom date/time), queue ideas, or ask Gemini for ideas. */
-export default function IdeaComposer() {
+export default function IdeaComposer({ compact = false }: { compact?: boolean }) {
     const qc = useQueryClient()
     const [idea, setIdea] = useState("")
     const [customSlot, setCustomSlot] = useState("")
@@ -56,13 +56,13 @@ export default function IdeaComposer() {
     const busy = draft.isPending || queue.isPending || suggest.isPending
 
     return (
-        <div className="space-y-3.5 p-5">
+        <div className={compact ? "qw-quick-composer grid gap-3 p-4" : "space-y-3.5 p-5"}>
             <Textarea
                 aria-label="New idea"
-                rows={3}
+                rows={compact ? 1 : 3}
                 value={idea}
                 onChange={(e) => setIdea(e.target.value)}
-                placeholder="Share a moment, lesson, opinion, or URL to draft from. Save for later accepts one idea per line."
+                placeholder={compact ? "Capture a quick idea or rough opening line…" : "Share a moment, lesson, opinion, or URL to draft from. Save for later accepts one idea per line."}
                 className="bg-background"
             />
             {pickDate && <div className="flex flex-wrap items-center gap-2">
@@ -82,25 +82,25 @@ export default function IdeaComposer() {
                     Use next free slot
                 </Button>
             </div>}
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="qw-quick-actions flex flex-wrap items-center gap-2">
                 <Button disabled={busy || !idea.trim()} onClick={() => draft.mutate(idea.trim())}>
                     <PenLine className="h-3.5 w-3.5" aria-hidden />
-                    {draft.isPending ? "Writing…" : customSlot ? "Write & schedule" : "Write draft"}
+                    {draft.isPending ? "Writing…" : customSlot ? "Write & schedule" : "Draft with Gemini"}
                 </Button>
                 <Button variant="outline" disabled={busy || !idea.trim()} onClick={() => queue.mutate(idea)}>
                     <BookmarkPlus className="h-3.5 w-3.5" aria-hidden />
-                    Save for later
+                    Save to ideas
                 </Button>
-                {!pickDate && (
+                {!compact && !pickDate && (
                     <Button type="button" variant="ghost" onClick={() => setPickDate(true)}>
                         <CalendarClock className="h-3.5 w-3.5" aria-hidden />
                         Pick a date
                     </Button>
                 )}
-                <Button variant="outline" disabled={busy} onClick={() => suggest.mutate()}>
+                {!compact && <Button variant="outline" disabled={busy} onClick={() => suggest.mutate()}>
                     <Sparkles className="h-3.5 w-3.5 text-gold" aria-hidden />
-                    {suggest.isPending ? "Thinking…" : "Suggest ideas"}
-                </Button>
+                    {suggest.isPending ? "Thinking…" : "Generate ideas"}
+                </Button>}
             </div>
             {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
             {suggestions.length > 0 && (

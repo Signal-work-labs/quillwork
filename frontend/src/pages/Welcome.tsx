@@ -53,12 +53,12 @@ export default function Welcome() {
 
     return (
         <div className="min-h-screen bg-background">
-            <header className="border-b bg-card/85 backdrop-blur-md">
-                <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-4 sm:px-6">
-                    <div className="flex items-center gap-2.5">
+            <header className="border-b bg-background">
+                <div className="mx-auto flex min-h-14 max-w-4xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
+                    <div className="flex min-w-0 items-center gap-2.5">
                         <Logo className="h-7 w-7" />
-                        <span className="text-sm font-semibold tracking-tight">Quillwork</span>
-                        <span className="rounded bg-gold/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-gold">
+                        <span className="qw-wordmark">Quillwork</span>
+                        <span className="hidden rounded bg-gold/15 px-1.5 sm:inline py-0.5 text-[10px] font-semibold uppercase tracking-wider text-gold">
                             Setup
                         </span>
                     </div>
@@ -71,12 +71,12 @@ export default function Welcome() {
                 </div>
             </header>
 
-            <main className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
+            <main className="mx-auto max-w-4xl space-y-8 px-4 py-8 sm:px-6 sm:py-12">
                 <div className="space-y-3">
                     <div className="flex flex-wrap items-end justify-between gap-2">
                         <div>
                             <p className="text-[11px] font-semibold uppercase tracking-wider text-gold">Workspace Onboarding</p>
-                            <h1 className="text-2xl font-semibold tracking-tight">
+                            <h1 className="qw-page-heading">
                                 Welcome{me.name ? `, ${me.name.split(" ")[0]}` : ""}
                             </h1>
                             <p className="text-sm text-muted-foreground">Complete these four steps to start automated drafting.</p>
@@ -86,7 +86,7 @@ export default function Welcome() {
                         </span>
                     </div>
                     <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-                        <div className="h-full rounded-full bg-gold transition-all duration-300" style={{ width: `${progressPct}%` }} />
+                        <div className="h-full rounded-full bg-primary transition-all duration-300" style={{ width: `${progressPct}%` }} />
                     </div>
                 </div>
 
@@ -99,7 +99,7 @@ export default function Welcome() {
                                 key={s.key}
                                 aria-current={active ? "step" : undefined}
                                 className={cn(
-                                    "flex items-center gap-2.5 rounded-xl border bg-card px-3 py-2.5 text-xs transition-colors",
+                                    "flex min-w-0 items-center gap-2.5 rounded-md border bg-card px-3 py-3 text-xs transition-colors",
                                     active && "border-gold ring-1 ring-gold/30",
                                     done && "text-muted-foreground",
                                 )}
@@ -113,7 +113,7 @@ export default function Welcome() {
                                 >
                                     {done ? <Check className="h-3 w-3" aria-label="done" /> : i + 1}
                                 </span>
-                                <span className={cn("font-medium", active && "text-foreground")}>{s.title}</span>
+                                <span className={cn("min-w-0 break-words font-medium", active && "text-foreground")}>{s.title}</span>
                             </li>
                         )
                     })}
