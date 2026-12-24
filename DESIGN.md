@@ -13,14 +13,14 @@ The mockups define layout, components and visual language, not new product capab
 | Raised paper | #FFFFFF |
 | Quiet surface | #F3F1EB |
 
-Crimson Pro for editorial headings, Lato for controls and prose, Spline Sans Mono for timestamps/counts. Locally hosted Latin WOFF2 subsets with their upstream OFL licenses; system fallback for other scripts. Light is default; the existing explicit dark/system preference remains available.
+Crimson Pro for editorial headings, Lato for controls and prose, Spline Sans Mono for timestamps/counts. Locally hosted Latin WOFF2 subsets with their upstream OFL licenses; system fallback for other scripts. GitHub Pages and the frontend Docker build have separate static roots, so only their actually used fonts are copied into each. Crimson Pro shares one identical font file across its three weights in each root. Light is default; the existing explicit dark/system preference remains available.
 
 ## Screen mapping
 - Public landing and privacy entry: GitHub Pages `docs/`, with illustrative product copy and actual synthetic application screenshots.
 - Sign-in: `/signin` (real LinkedIn and Google OAuth, not mock email/password).
 - Onboarding: `/welcome`, four actual setup steps; no fake state picker or skipped required setup.
 - Posts: `/`, review queue, approved and history; quick idea intake above active queues.
-- Review editor: `/#post-ID`, same existing API actions and publishing confirmations. Live desktop preview; mobile preview toggle and fixed action bar. Never show preview reactions as real actions.
+- Review editor: `/#post-ID`, same existing API actions and publishing confirmations. Compact queue approval shows full draft text and requires confirmation. Live desktop preview; mobile preview toggle and fixed action bar. Never show preview reactions as real actions.
 - Published/uncertain: history/details, X adaptation and manual copy/share; uncertain delivery must be verified before another attempt.
 - Ideas: `/ideas`, actual FIFO queue and Gemini idea generation, without invented inbox states.
 - Calendar: `/calendar`, original week and five-week planner, bulk actions, drag where supported, and schedule dialog.

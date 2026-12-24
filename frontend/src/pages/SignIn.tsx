@@ -2,6 +2,7 @@ import { Link, Navigate, useSearchParams } from "react-router-dom"
 import { ArrowRight } from "lucide-react"
 import Logo from "@/components/Logo"
 import Notice from "@/components/Notice"
+import ThemeToggle from "@/components/ThemeToggle"
 import { Button } from "@/components/ui/button"
 import { signInUrl } from "@/lib/api"
 import { useMe } from "@/lib/queries"
@@ -14,7 +15,7 @@ export default function SignIn() {
     if (me) return <Navigate to={next} replace />
     return (
         <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-between px-4 py-8 sm:px-0 sm:py-12">
-            <header className="flex items-center gap-2.5"><Logo /><span className="qw-wordmark">Quillwork</span></header>
+            <header className="flex flex-wrap items-center justify-between gap-2"><div className="flex items-center gap-2.5"><Logo /><span className="qw-wordmark">Quillwork</span></div><ThemeToggle /></header>
             <section className="my-12 space-y-6 rounded-xl border bg-card p-6 sm:p-8">
                 <div className="space-y-2">
                     <h1 className="qw-page-heading">Sign in to your studio</h1>

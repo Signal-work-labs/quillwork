@@ -62,6 +62,16 @@ export default function Posts() {
         </div>
     )
 
+    // A stale deep link must not trap mobile users in editor navigation.
+    if (/^#post-\d+$/.test(hash)) {
+        return <section className="qw-editorial">
+            <Button variant="outline" asChild className="w-fit"><Link to="/"><ArrowLeft className="h-4 w-4" aria-hidden /> Back to posts</Link></Button>
+            {todo.isLoading || history.isLoading
+                ? <PanelSkeleton rows={4} />
+                : <PanelMessage alert>{todo.isError || history.isError ? "Could not load this post. Return to posts and try again." : "This post is no longer in your workspace."}</PanelMessage>}
+        </section>
+    }
+
     const q = query.trim().toLowerCase()
     const activeQuery = tab === "history" ? history : todo
     const activeList = (tab === "review" ? reviewPosts : tab === "approved" ? approvedPosts : history.data ?? []).filter((p) =>

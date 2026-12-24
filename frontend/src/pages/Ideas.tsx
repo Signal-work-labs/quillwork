@@ -27,7 +27,6 @@ export default function Ideas() {
     return (
         <div className="space-y-6">
             <PageHeader
-
                 title="Ideas"
                 description="Scheduled drafts consume the oldest queued idea first. When the queue is empty, Quillwork rotates through your least recently used topics."
             />

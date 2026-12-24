@@ -99,7 +99,7 @@ export default function Welcome() {
                                 key={s.key}
                                 aria-current={active ? "step" : undefined}
                                 className={cn(
-                                    "flex min-w-0 items-center gap-2.5 min-w-0 rounded-md border bg-card px-3 py-3 text-xs transition-colors",
+                                    "flex min-w-0 items-center gap-2.5 rounded-md border bg-card px-3 py-3 text-xs transition-colors",
                                     active && "border-gold ring-1 ring-gold/30",
                                     done && "text-muted-foreground",
                                 )}

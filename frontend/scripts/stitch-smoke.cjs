@@ -16,7 +16,7 @@ const fixture=()=>[
 const base=process.env.QUILLWORK_PREVIEW_URL || 'http://127.0.0.1:43992'
 const screenshotDir=process.env.SCREENSHOT_DIR || require('node:fs').mkdtempSync(path.join(require('node:os').tmpdir(),'quillwork-ui-'))
 if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(base)) throw Error('Use a loopback-only preview')
-;(async()=>{const browser=await chromium.launch({channel:'chrome',headless:true})
+;(async()=>{const browser=await chromium.launch({...(process.env.CHROME_EXECUTABLE ? {executablePath:process.env.CHROME_EXECUTABLE} : {channel:'chrome'}),headless:true})
 try{
  for(const width of [1440,390]){
   const height=width===1440?1024:844
@@ -50,6 +50,7 @@ try{
   await page.goto(base+'/',{waitUntil:'networkidle'})
   await page.getByRole('heading',{name:'Posts',exact:true}).waitFor();await snap('posts')
   assert.equal(await page.locator('#post-7').getByRole('button',{name:'Approve',exact:true}).isDisabled(),true)
+  await page.locator('#post-1').getByRole('button',{name:'Approve',exact:true}).click();const approval=page.getByRole('dialog');await approval.getByText(/Before extracting a shared package/).waitFor();await approval.getByRole('button',{name:'Cancel'}).click();assert.equal(actions.length,0)
   await page.locator('#post-1').getByRole('link',{name:'Review & edit'}).click()
   await page.getByRole('heading',{name:'Review & edit post'}).waitFor()
   await page.getByLabel('Post text').fill('Synthetic editable draft. Preview should update now.')
@@ -67,6 +68,7 @@ try{
   await page.getByRole('button',{name:'Mark as published'}).click()
   await page.getByRole('link',{name:'Back to posts'}).click()
   await page.getByRole('button',{name:/History/}).click();await page.getByRole('link',{name:'View on LinkedIn'}).first().waitFor();await snap('history')
+  await page.goto(base+'/#post-99999',{waitUntil:'networkidle'});await page.getByText('This post is no longer in your workspace.').waitFor();await page.getByRole('link',{name:'Back to posts'}).click();
   await page.goto(base+'/ideas',{waitUntil:'networkidle'});await page.getByRole('heading',{name:'Up next queue'}).waitFor();await snap('ideas')
   await page.goto(base+'/calendar',{waitUntil:'networkidle'});await page.getByRole('heading',{name:'Publishing calendar'}).waitFor();await snap('calendar')
   await page.getByRole('button',{name:/month/i}).click();await page.waitForTimeout(400);await snap('month')

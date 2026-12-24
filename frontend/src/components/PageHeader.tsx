@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { cn } from "@/lib/utils"
 
-/** Consistent enterprise page opener with optional eyebrow, title, description, and primary actions. */
+/** Consistent editorial page opener with optional eyebrow, title, description, and primary actions. */
 export default function PageHeader({
     eyebrow,
     title,

@@ -198,3 +198,6 @@
  .qw-mobile-editor .qw-bottom-nav {padding-bottom:max(.75rem,env(safe-area-inset-bottom));}
  .qw-mobile-editor .qw-bottom-nav button {padding-inline:.5rem;font-size:.8125rem;}
 }
+
+/* Links styled as buttons need the same touch target as real buttons. */
+:is(.qw-post,.qw-queue-card,.qw-editorial) a.inline-flex { min-height:44px; }

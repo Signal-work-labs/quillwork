@@ -27,6 +27,7 @@ export default function PostCard({ post, timeZone, authorName = "Your Profile", 
     const [rescheduling, setRescheduling] = useState(false)
     const [scheduleInput, setScheduleInput] = useState(() => toLocalInputValue(post.slot, timeZone))
     const [msg, setMsg] = useState<{ tone: "ok" | "error"; text: string } | null>(null)
+    const [copyMsg, setCopyMsg] = useState<{ tone: "ok" | "error"; text: string } | null>(null)
     const action = usePostAction(post.id)
     const editable = ["draft", "approved", "failed"].includes(post.status)
     const needsVerification = post.status === "needs_verification"
@@ -102,7 +103,18 @@ export default function PostCard({ post, timeZone, authorName = "Your Profile", 
                 <div className="flex flex-wrap gap-2">
                     {post.status === "draft" && <>
                         <ConfirmButton variant="ghost" disabled={!!busy} title="Skip this draft?" description="It won’t be posted." confirmLabel="Skip draft" onConfirm={() => run("skip")}>Skip</ConfirmButton>
-                        <Button variant="outline" disabled={!!busy || !!placeholder || tooLong || !text.trim()} onClick={() => run("approve")}>{busy === "approve" ? "Approving…" : "Approve"}</Button>
+                        <ConfirmButton
+                            variant="outline"
+                            disabled={!!busy || !!placeholder || tooLong || !text.trim()}
+                            title="Approve this LinkedIn draft?"
+                            description={<>
+                                <span className="block">{reviewCopy}</span>
+                                <span className="my-3 block max-h-[35vh] overflow-y-auto whitespace-pre-wrap rounded-md border bg-card p-3 text-left text-foreground">{text}</span>
+                                {post.image_url && <img src={post.image_url} alt="Illustration included with this draft" className="mb-2 max-h-36 max-w-full rounded-md" />}
+                            </>}
+                            confirmLabel="Approve draft"
+                            onConfirm={() => run("approve")}
+                        >{busy === "approve" ? "Approving…" : "Approve"}</ConfirmButton>
                     </>}
                     {post.status === "published" && post.linkedin_url && <Button variant="outline" asChild><a href={post.linkedin_url} target="_blank" rel="noreferrer">View on LinkedIn <ExternalLink className="h-4 w-4" aria-hidden /></a></Button>}
                     {post.status === "failed" && <Button asChild variant="outline"><Link to="/settings#linkedin">Check connection</Link></Button>}
@@ -271,7 +283,7 @@ export default function PostCard({ post, timeZone, authorName = "Your Profile", 
                             </Button>
                         ) : (
                             <div className={cn("flex flex-wrap gap-2", mobileEditor && "hidden lg:flex")}>
-                                <Button disabled={!!busy || !!placeholder || tooLong} onClick={() => run("approve")}>
+                                <Button disabled={!!busy || !!placeholder || tooLong || !text.trim()} onClick={() => run("approve")}>
                                     {busy === "approve" ? "Approving…" : "Approve draft"}
                                 </Button>
                                 <Button variant="outline" disabled={!!busy} onClick={() => run("save")}>
@@ -297,7 +309,7 @@ export default function PostCard({ post, timeZone, authorName = "Your Profile", 
                                     variant="outline"
                                     confirmVariant="destructive"
                                     className={cn(mobileEditor && "hidden lg:inline-flex")}
-                                    disabled={!!busy || !!placeholder || tooLong}
+                                    disabled={!!busy || !!placeholder || tooLong || !text.trim()}
                                     title="Post to LinkedIn now?"
                                     description="It goes live on your profile immediately, with the text as it is in the box."
                                     confirmLabel="Post now"
@@ -372,8 +384,8 @@ export default function PostCard({ post, timeZone, authorName = "Your Profile", 
                                 <Textarea id={`x-${post.id}`} rows={3} value={xText} onChange={(e) => setXText(e.target.value)} className="bg-background text-sm" />
                                 <div className="flex flex-wrap items-center gap-2">
                                     <Button size="sm" variant="outline" onClick={async () => {
-                                        try { await navigator.clipboard.writeText(xText); setMsg({tone:"ok",text:"X draft copied. Quillwork does not publish to X automatically."}) }
-                                        catch { setMsg({tone:"error",text:"Could not copy automatically. Select and copy the text manually."}) }
+                                        try { await navigator.clipboard.writeText(xText); setCopyMsg({tone:"ok",text:"X draft copied. Quillwork does not publish to X automatically."}) }
+                                        catch { setCopyMsg({tone:"error",text:"Could not copy automatically. Select and copy the text manually."}) }
                                     }}><Copy className="h-4 w-4" aria-hidden /> Copy X draft</Button>
                                     <Button asChild size="sm">
                                         <a href={`https://x.com/intent/tweet?text=${encodeURIComponent(xText)}`} target="_blank" rel="noreferrer">
@@ -387,6 +399,7 @@ export default function PostCard({ post, timeZone, authorName = "Your Profile", 
                                         {busy === "x" ? "Writing…" : "Rewrite for X"}
                                     </Button>
                                 </div>
+                                {copyMsg && <Notice tone={copyMsg.tone}>{copyMsg.text}</Notice>}
                             </>
                         ) : (
                             <Button size="sm" variant="outline" disabled={!!busy} onClick={() => run("x")}>
@@ -397,12 +410,12 @@ export default function PostCard({ post, timeZone, authorName = "Your Profile", 
                     </div>
                 )}
 
-                {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
+                {!editable && msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
             </div>
             {mobileEditor && editable && <div role="group" aria-label="Draft actions" className="qw-bottom-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 gap-2 border-t bg-card p-3 lg:hidden">
                 <Button variant="outline" disabled={!!busy} onClick={() => run("save")}>{busy === "save" ? "Saving…" : approved ? "Save changes" : "Save edit"}</Button>
-                {!approved ? <Button variant="outline" disabled={!!busy || !!placeholder || tooLong} onClick={() => run("approve")}>{busy === "approve" ? "Approving…" : "Approve draft"}</Button> : <span className="flex items-center justify-center text-xs text-success">Approved</span>}
-                <ConfirmButton disabled={!!busy || !!placeholder || tooLong} title="Post to LinkedIn now?" description="It goes live immediately with the current text." confirmLabel="Post now" confirmVariant="destructive" onConfirm={() => run("post_now")}>{busy === "post_now" ? "Posting…" : "Post now"}</ConfirmButton>
+                {!approved ? <Button variant="outline" disabled={!!busy || !!placeholder || tooLong || !text.trim()} onClick={() => run("approve")}>{busy === "approve" ? "Approving…" : "Approve draft"}</Button> : <span className="flex items-center justify-center text-xs text-success">Approved</span>}
+                <ConfirmButton disabled={!!busy || !!placeholder || tooLong || !text.trim()} title="Post to LinkedIn now?" description="It goes live immediately with the current text." confirmLabel="Post now" confirmVariant="destructive" onConfirm={() => run("post_now")}>{busy === "post_now" ? "Posting…" : "Post now"}</ConfirmButton>
             </div>}
         </article>
     )

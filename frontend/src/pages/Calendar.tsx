@@ -153,7 +153,6 @@ export default function Calendar() {
     return (
         <div className="space-y-6">
             <PageHeader
-
                 title="Publishing calendar"
                 description="Review, edit and approve what goes live. Click an open slot, or + on a date, to fill it."
                 actions={

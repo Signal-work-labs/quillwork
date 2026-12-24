@@ -53,7 +53,6 @@ function SidebarContent({
             </div>
 
             <nav className="flex-1 space-y-1.5 px-6 py-2" aria-label="Main">
-
                 {NAV.map(({ to, label, icon: Icon }) => {
                     const count = to === "/" ? todoCount : to === "/ideas" ? ideaCount : undefined
                     return (
@@ -221,7 +220,6 @@ export default function AppLayout() {
                     <div className="flex min-w-0 items-center gap-2 text-sm">
                         <Logo className="h-5 w-5 shrink-0 lg:hidden" />
                         <span className="qw-wordmark text-foreground lg:hidden">Quillwork</span>
-
                         <span className="sr-only">{currentPage}</span>
                     </div>
                     <div className="ml-auto flex items-center gap-2.5">
@@ -232,7 +230,6 @@ export default function AppLayout() {
                                 </span>
                             </Link>
                         </Button>
-
                     </div>
                 </header>
 
