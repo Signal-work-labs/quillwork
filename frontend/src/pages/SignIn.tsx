@@ -61,7 +61,7 @@ export default function SignIn() {
 
                     <div className="space-y-3">
                         {HIGHLIGHTS.map(({ icon: Icon, title, body }) => (
-                            <div key={title} className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur-xs">
+                            <div key={title} className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/4 p-4 backdrop-blur-xs">
                                 <div className="mt-0.5 rounded-lg bg-[#f4b740]/15 p-2 text-[#f4b740]">
                                     <Icon className="h-4 w-4" aria-hidden />
                                 </div>

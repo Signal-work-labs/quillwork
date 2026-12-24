@@ -84,7 +84,7 @@ export default function TimeZonePicker({ id, value, zones, onChange }: { id: str
             <button ref={trigger} id={id} type="button" aria-haspopup="listbox" aria-expanded={open}
                 onClick={() => (open ? setOpen(false) : show())}
                 onKeyDown={(e) => { if (e.key === "ArrowDown" && !open) { e.preventDefault(); show() } }}
-                className="flex h-10 w-full items-center justify-between gap-2 rounded-md border border-input bg-background px-3 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                className="flex h-10 w-full items-center justify-between gap-2 rounded-md border border-input bg-background px-3 text-left text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
                 <span className="truncate">{label(value)}</span>
                 <span className="flex shrink-0 items-center gap-2 text-muted-foreground">
                     <span className="tabular-nums">{current?.offset}</span>
@@ -99,7 +99,7 @@ export default function TimeZonePicker({ id, value, zones, onChange }: { id: str
                             aria-activedescendant={matches[active] ? `${listId}-${active}` : undefined}
                             value={query} onChange={(e) => { setQuery(e.target.value); setActive(0) }} onKeyDown={keys}
                             placeholder="Search city, country or offset (e.g. India, +5:30)"
-                            className="h-10 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
+                            className="h-10 w-full bg-transparent text-sm outline-hidden placeholder:text-muted-foreground" />
                     </div>
                     <ul ref={list} id={listId} role="listbox" aria-label="Time zones" className="max-h-64 overflow-y-auto p-1">
                         {matches.map(({ zone, offset }, i) => (
