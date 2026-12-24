@@ -1,3 +1,4 @@
+import { useEffect } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Lightbulb, Trash2 } from "lucide-react"
 import IdeaComposer from "@/components/IdeaComposer"
@@ -8,10 +9,14 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { api } from "@/lib/api"
 import { useIdeas, useMe } from "@/lib/queries"
-import { Link } from "react-router-dom"
+import { Link, useLocation } from "react-router-dom"
 
 export default function Ideas() {
     const qc = useQueryClient()
+    const { hash, key } = useLocation()
+    useEffect(() => {
+        if (hash === "#add") document.getElementById("add")?.scrollIntoView({ block: "start" })
+    }, [hash, key])
     const { data: me } = useMe()
     const { data, isLoading } = useIdeas()
     const remove = useMutation({
@@ -29,7 +34,7 @@ export default function Ideas() {
 
             <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
                 <div className="lg:col-span-5">
-                        <Panel
+                    <Panel
                         id="add"
                         title="Add or generate ideas"
                         description="Draft immediately, queue multiple lines, or ask Gemini for fresh angles."

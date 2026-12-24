@@ -20,6 +20,7 @@ function authorInitials(name: string): string {
 export default function PostCard({ post, timeZone, authorName = "Your Profile" }: { post: Post; timeZone: string; authorName?: string }) {
     const [text, setText] = useState(post.text ?? "")
     const [feedback, setFeedback] = useState("")
+    const [linkedinUrl, setLinkedinUrl] = useState("")
     const [xText, setXText] = useState(post.x_text ?? "")
     const [mode, setMode] = useState<"edit" | "preview">("edit")
     const [rescheduling, setRescheduling] = useState(false)
@@ -27,7 +28,9 @@ export default function PostCard({ post, timeZone, authorName = "Your Profile" }
     const [msg, setMsg] = useState<{ tone: "ok" | "error"; text: string } | null>(null)
     const action = usePostAction(post.id)
     const editable = ["draft", "approved", "failed"].includes(post.status)
-    const canReschedule = post.status !== "published"
+    const needsVerification = post.status === "needs_verification"
+    const publishing = post.status === "publishing"
+    const canReschedule = post.status !== "published" && !needsVerification && !publishing
     const approved = post.status === "approved"
     const reviewCopy = approved
         ? post.slot ? "Approved. It can publish automatically at the listed time." : "Approved, but no publish time is set."
@@ -39,13 +42,13 @@ export default function PostCard({ post, timeZone, authorName = "Your Profile" }
     const tooLong = text.length > MAX
     const busy = action.isPending ? action.variables?.action : undefined
 
-    const run = (a: PostAction, extra: { feedback?: string; x_text?: string; local_slot?: string } = {}) => {
+    const run = (a: PostAction, extra: { feedback?: string; x_text?: string; local_slot?: string; linkedin_url?: string; checked_not_published?: boolean } = {}) => {
         setMsg(null)
         action.mutate(
             { action: a, ...(editable && a !== "reschedule" ? { text } : {}), ...extra },
             {
                 onSuccess: (r) => {
-                    setMsg({ tone: r.post.status === "failed" ? "error" : "ok", text: r.message })
+                    setMsg({ tone: (r.post.status === "failed" || r.post.status === "needs_verification") ? "error" : "ok", text: r.message })
                     if (a === "regenerate") setFeedback("")
                     if (a === "x") setXText(r.post.x_text ?? "")
                     if (a === "reschedule") setRescheduling(false)
@@ -136,7 +139,29 @@ export default function PostCard({ post, timeZone, authorName = "Your Profile" }
                         </Button>
                     </div>
                 )}
-                {post.error && <Notice tone="error">{post.error}</Notice>}
+                {post.error && !needsVerification && <Notice tone="error">{post.error}</Notice>}
+                {publishing && <p className="text-sm text-muted-foreground" role="status">Waiting for LinkedIn to confirm. Please don’t post another copy.</p>}
+                {needsVerification && (
+                    <section className="space-y-3 rounded-lg border bg-muted/30 p-4" aria-labelledby={'verify-' + post.id}>
+                        <h3 id={'verify-' + post.id} className="text-sm font-semibold">Did this post go live?</h3>
+                        <p className="text-sm text-muted-foreground">
+                            Check your LinkedIn profile. If it went live, use Copy link to post and paste the link below. Quillwork won’t post it again.
+                        </p>
+                        <label htmlFor={'linkedin-link-' + post.id} className="qw-post-label">LinkedIn post link</label>
+                        <Input id={'linkedin-link-' + post.id} type="url" value={linkedinUrl} maxLength={2048}
+                            onChange={(e) => setLinkedinUrl(e.target.value)} placeholder="https://www.linkedin.com/…" className="bg-background" />
+                        <div className="flex flex-wrap gap-2">
+                            <Button disabled={!!busy || !linkedinUrl.trim()}
+                                onClick={() => run("confirm_published", { linkedin_url: linkedinUrl.trim() })}>Mark as published</Button>
+                            <ConfirmButton variant="outline" disabled={!!busy} title="Return to drafts?"
+                                description="Only continue if you checked your LinkedIn profile and this post isn’t live. This won’t publish anything."
+                                confirmLabel="I checked: it isn’t live"
+                                onConfirm={() => run("confirm_not_published", { checked_not_published: true })}>
+                                I don’t see it on LinkedIn
+                            </ConfirmButton>
+                        </div>
+                    </section>
+                )}
 
                 <div className={cn("qw-post-layout", editable && "qw-post-layout-review")}>
                 <div className="min-w-0 space-y-3">
