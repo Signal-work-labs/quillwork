@@ -26,10 +26,10 @@ export default function PlannerCard({ post, time, label, onOpen, selected, onTog
                     </span>
                     <span className="font-semibold tabular-nums">{time}</span>
                 </div>
-                <p className="line-clamp-5 whitespace-pre-line break-words leading-relaxed">{post.text || label}</p>
-                {placeholder && <p className="break-words font-medium text-gold">Fill in {placeholder}</p>}
+                <p className="line-clamp-5 whitespace-pre-line wrap-break-word leading-relaxed">{post.text || label}</p>
+                {placeholder && <p className="wrap-break-word font-medium text-gold">Fill in {placeholder}</p>}
             </div>
-            {post.image_url && <img src={post.image_url} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />}
+            {post.image_url && <img src={post.image_url} alt="" loading="lazy" className="aspect-4/3 w-full object-cover" />}
             <div className="space-y-1.5 p-2.5">
                 <Button size="sm" variant="outline" className="w-full" onClick={onOpen} aria-label={`Open post at ${time}`}>
                     {post.status === "published" ? "View" : "Edit"}

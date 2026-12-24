@@ -109,7 +109,7 @@ export default function IdeaComposer() {
                     <ul className="divide-y rounded-lg border bg-background" aria-label="Suggested ideas">
                         {suggestions.map((s) => (
                             <li key={s} className="flex flex-wrap items-center gap-2.5 p-3 text-sm transition-colors hover:bg-muted/30">
-                                <span className="min-w-[12rem] flex-1 leading-snug">{s}</span>
+                                <span className="min-w-48 flex-1 leading-snug">{s}</span>
                                 <div className="flex items-center gap-1.5">
                                     <Button size="sm" disabled={busy} onClick={() => draft.mutate(s)}>
                                         Write draft

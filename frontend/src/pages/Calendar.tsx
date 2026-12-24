@@ -171,7 +171,7 @@ export default function Calendar() {
                     <Button variant="ghost" size="icon" aria-label="Previous week" disabled={offset <= -52} onClick={() => goTo(offset - 1)}>
                         <ChevronLeft className="h-4 w-4" aria-hidden />
                     </Button>
-                    <span className="min-w-[8.5rem] text-center text-sm font-medium" aria-live="polite">
+                    <span className="min-w-34 text-center text-sm font-medium" aria-live="polite">
                         {data && `${shortDate(data.days[0].date)} – ${shortDate(data.days[data.days.length - 1].date)}`}
                     </span>
                     <Button variant="ghost" size="icon" aria-label="Next week" disabled={offset >= 52} onClick={() => goTo(offset + 1)}>
@@ -246,10 +246,10 @@ export default function Calendar() {
                                     onDragLeave={() => setDropDate((d) => (d === date ? null : d))}
                                     onDrop={past ? undefined : (e) => drop(date, e)}
                                     className={cn(
-                                        "group min-h-[7rem] min-w-0 bg-card p-2.5 text-xs transition-colors",
+                                        "group min-h-28 min-w-0 bg-card p-2.5 text-xs transition-colors",
                                         dropDate === date && "bg-gold/10 ring-2 ring-inset ring-gold",
-                                        view === "week" && "xl:min-h-[28rem]",
-                                        isToday && "bg-gold/[0.04] ring-1 ring-inset ring-gold/60",
+                                        view === "week" && "xl:min-h-112",
+                                        isToday && "bg-gold/4 ring-1 ring-inset ring-gold/60",
                                         past && !isToday && "bg-muted/15 opacity-75",
                                         !entries.length && past && "hidden xl:block",
                                     )}
@@ -291,7 +291,7 @@ export default function Calendar() {
                                                         <StatusChip status={e.status} />
                                                         <span className="font-semibold tabular-nums text-foreground">{e.time}</span>
                                                     </div>
-                                                    <p className="mt-1 line-clamp-2 break-words text-[11px] leading-snug text-muted-foreground">
+                                                    <p className="mt-1 line-clamp-2 wrap-break-word text-[11px] leading-snug text-muted-foreground">
                                                         {e.label}
                                                     </p>
                                                 </>
@@ -407,7 +407,7 @@ export default function Calendar() {
                                         id="cal-post"
                                         value={selectedPostId}
                                         onChange={(e) => setSelectedPostId(e.target.value)}
-                                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                                     >
                                         {schedulablePosts.map((p) => (
                                             <option key={p.id} value={p.id}>
