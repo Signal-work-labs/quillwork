@@ -3,114 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quillwork</title>
+<title>Quillwork | LinkedIn editorial workspace</title>
 <link rel="canonical" href="https://signalworklabs.dev/products/quillwork/">
-<meta name="description" content="Your ideas, written in your voice, posted on your schedule. A personal, self-hosted LinkedIn writing assistant.">
+<meta name="description" content="Your ideas, written in your voice, posted on your schedule. Quillwork is a self-hostable LinkedIn editorial workspace.">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <meta property="og:title" content="Quillwork">
 <meta property="og:description" content="Your ideas, written in your voice, posted on your schedule.">
 <meta property="og:image" content="logo-400.png">
-<style>
-  :root { --bg:#f7f6f2; --fg:#1b2133; --muted:#5b6275; --card:#ffffff; --line:#e3e1d9; --ink:#1d2a4a; --gold:#c98a12; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#10141f; --fg:#eceef3; --muted:#a3a9b8; --card:#182033; --line:#2a3350; --ink:#e9ecf5; --gold:#f4b740; } }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--fg); font:17px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width:880px; margin:0 auto; padding:0 16px 64px; }
-  header { display:flex; align-items:center; gap:12px; padding:20px 0; }
-  header img { width:36px; height:36px; }
-  header b { font-size:20px; letter-spacing:-.01em; }
-  header nav { margin-left:auto; display:flex; gap:18px; font-size:15px; }
-  a { color:inherit; }
-  nav a { text-decoration:none; color:var(--muted); }
-  nav a:hover { color:var(--fg); }
-  .hero { text-align:center; padding:56px 0 40px; }
-  .hero img { width:112px; height:112px; }
-  h1 { font-size:clamp(34px, 6vw, 54px); line-height:1.1; letter-spacing:-.02em; margin:20px 0 12px; }
-  h1 span { color:var(--gold); }
-  .lead { font-size:19px; color:var(--muted); max-width:560px; margin:0 auto 28px; }
-  .btn { display:inline-block; padding:11px 20px; border-radius:10px; background:var(--ink); color:var(--bg); text-decoration:none; font-weight:600; }
-  .btn.ghost { background:transparent; color:var(--fg); border:1px solid var(--line); margin-left:8px; }
-  h2 { font-size:26px; letter-spacing:-.01em; margin:56px 0 18px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:14px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; }
-  .card b { display:block; margin-bottom:4px; }
-  .card p { margin:0; color:var(--muted); font-size:15px; }
-  .step { font-size:13px; font-weight:700; color:var(--gold); letter-spacing:.06em; }
-  .shot { margin:0 0 14px; }
-  .shot img { display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:14px; box-shadow:0 10px 30px rgba(20,30,60,.10); }
-  .shot figcaption { color:var(--muted); font-size:14px; margin-top:8px; text-align:center; }
-  .shots { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(380px,100%), 1fr)); gap:18px; align-items:start; }
-  pre { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; overflow-x:auto; font-size:14px; }
-  ol li { margin-bottom:6px; }
-  footer { border-top:1px solid var(--line); margin-top:64px; padding-top:20px; color:var(--muted); font-size:14px; display:flex; flex-wrap:wrap; gap:16px; }
-</style>
+<link rel="stylesheet" href="fonts/crimson-pro.css">
+<link rel="stylesheet" href="fonts/lato.css">
+<link rel="stylesheet" href="fonts/spline-sans-mono.css">
+<link rel="stylesheet" href="editorial.css">
 </head>
 <body>
+<header class="wrap top"><a class="brand" href="./"><span class="mark" aria-hidden="true">Q</span>Quillwork</a><nav><a href="#how">Workflow</a><a href="#setup">Self-hosting</a><a class="btn" href="https://quill.signalworklabs.dev/signin">Sign in to studio</a></nav></header>
 <main>
-  <header>
-    <img src="logo.svg" alt="">
-    <b>Quillwork</b>
-    <nav><a href="#how">How it works</a><a href="#tour">Tour</a><a href="#setup">Setup</a><a href="https://github.com/de-ansh/quillwork">GitHub</a></nav>
-  </header>
-
-  <section class="hero">
-    <img src="logo.svg" alt="Quillwork logo">
-    <h1>Your ideas, written in your voice,<br><span>posted on your schedule.</span></h1>
-    <p class="lead">Quillwork is a small, self-hosted LinkedIn writing assistant. AI drafts the post in your voice, you approve it, and it goes live at the time you picked. It runs on your own computer.</p>
-    <a class="btn" href="#setup">Get started</a><a class="btn ghost" href="https://github.com/de-ansh/quillwork">View source</a>
-  </section>
-
-  <h2 id="how">How it works</h2>
-  <div class="grid">
-    <div class="card"><div class="step">01</div><b>Describe yourself</b><p>Your background, voice, audience, format and topics, in one settings page.</p></div>
-    <div class="card"><div class="step">02</div><b>Pick your slots</b><p>Choose posting days and times once. A draft is ready a day before each slot.</p></div>
-    <div class="card"><div class="step">03</div><b>Review and approve</b><p>Edit it, regenerate it with feedback, skip it, or approve it. Nothing posts without your approval.</p></div>
-    <div class="card"><div class="step">04</div><b>It posts itself</b><p>Approved posts go to your LinkedIn profile at the scheduled time.</p></div>
-  </div>
-
-  <h2 id="tour">A quick tour</h2>
-  <div class="shots">
-    <figure class="shot">
-      <picture><source srcset="screen-home-dark.png" media="(prefers-color-scheme: dark)"><img src="screen-home-light.png" width="830" height="1500" alt="Quillwork home page: LinkedIn status, next slots, an idea queue, and a draft with an AI image and Approve, Regenerate and Post now buttons" loading="lazy"></picture>
-      <figcaption>Review drafts, queue ideas and add an image.</figcaption>
-    </figure>
-    <figure class="shot">
-      <picture><source srcset="screen-calendar-dark.png" media="(prefers-color-scheme: dark)"><img src="screen-calendar-light.png" width="830" height="640" alt="Quillwork calendar showing published, draft, approved and open slots over the next weeks" loading="lazy"></picture>
-      <figcaption>See every slot for the next five weeks.</figcaption>
-    </figure>
-  </div>
-
-  <h2>What you get</h2>
-  <div class="grid">
-    <div class="card"><b>Learns your voice</b><p>Drafts copy the rhythm of posts you edited and published, and remember your Regenerate feedback.</p></div>
-    <div class="card"><b>An idea queue</b><p>Save ideas for later. Each slot uses the next one, or rotates through your topics.</p></div>
-    <div class="card"><b>Write from a link</b><p>Paste an article or repo URL and the draft is built from what the page actually says.</p></div>
-    <div class="card"><b>AI images</b><p>Add a clean illustration to any draft. It is uploaded with the post.</p></div>
-    <div class="card"><b>Calendar</b><p>Published, approved, draft and open slots for the next five weeks at a glance.</p></div>
-    <div class="card"><b>Share on X</b><p>A 280-character version of each post, ready to share on X in one click.</p></div>
-    <div class="card"><b>No invented numbers</b><p>Missing figures become [placeholders] you must fill in before a post can go out.</p></div>
-    <div class="card"><b>Reminders and backups</b><p>A nudge to reply to comments an hour after posting, and a daily backup of your posts.</p></div>
-    <div class="card"><b>Private by design</b><p>Runs on localhost. Posts and settings stay in a local SQLite file.</p></div>
-    <div class="card"><b>Tiny and hackable</b><p>One Python file built with FastAPI and Gemini. Easy to read and change.</p></div>
-  </div>
-
-  <h2 id="setup">Setup</h2>
-  <ol>
-    <li>Get a Gemini API key from <a href="https://aistudio.google.com/apikey">Google AI Studio</a>.</li>
-    <li>Create a <a href="https://www.linkedin.com/developers/apps">LinkedIn developer app</a> with <em>Sign In with LinkedIn using OpenID Connect</em> and <em>Share on LinkedIn</em>, and add the redirect URL <code>http://localhost:8787/callback</code>.</li>
-    <li>Clone the repo, add your keys, and run it:</li>
-  </ol>
-<pre>git clone https://github.com/de-ansh/quillwork && cd quillwork
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-cp .env.example .env   # GEMINI_API_KEY, LINKEDIN_CLIENT_ID, LINKEDIN_CLIENT_SECRET
-.venv/bin/python app.py   # open http://localhost:8787</pre>
-
-  <footer>
-    <span>Quillwork, a personal open-source project.</span>
-    <a href="https://signalworklabs.dev/products/quillwork/">Main site</a>
-    <a href="privacy.html">Privacy policy</a>
-    <a href="https://github.com/de-ansh/quillwork">Source on GitHub</a>
-  </footer>
+<section class="wrap hero">
+<p class="eyebrow">Self-hostable LinkedIn editorial studio</p>
+<h1>Your ideas, written in your voice,<br> posted on your schedule.</h1>
+<p class="lead">Turn a rough note into a LinkedIn draft, review it in your own words, and approve only what you want to publish.</p>
+<div class="actions"><a class="btn" href="https://quill.signalworklabs.dev/signin">Sign in to workspace →</a><a class="btn secondary" href="#how">See how it works</a></div>
+<figure class="demo"><figcaption>Quillwork editorial workspace · Illustrative draft</figcaption><div class="demo-grid"><article><small>Draft text · Engineering leadership</small><h2>The hidden cost of premature abstraction</h2><p>Most teams reach for a shared library the second two services need similar logic.</p><p>Six months later, that simple helper blocks three deploys a week. Duplication is far cheaper than the wrong abstraction.</p><div class="demo-footer">Review draft · Save feedback · Schedule</div></article><article><small>LinkedIn preview</small><p><strong>Example author</strong><br><small>Fictional example, not published</small></p><p>Most teams reach for a shared library the second two services need similar logic.</p><p>Six months later, that simple helper blocks three deploys a week.</p></article></div></figure>
+</section>
+<section class="band" id="how"><div class="wrap"><h2>From rough note to published post</h2><div class="steps">
+<article><small>Step 1 · Idea</small><h3>Capture raw thoughts</h3><p>Save notes, paste a link, or generate fresh topic angles from your editorial profile.</p></article>
+<article><small>Step 2 · Draft</small><h3>Shape in your voice</h3><p>Edit a draft, leave feedback, add an image and preview exactly what you plan to share.</p></article>
+<article><small>Step 3 · Publish</small><h3>Post on your schedule</h3><p>Approve drafts for your calendar or confirm an immediate LinkedIn post. Keep a searchable history and manual X drafts.</p></article>
+</div></div></section>
+<section class="wrap section" id="tour"><h2>The editorial desk</h2><p>Review posts, manage upcoming ideas, and plan your publishing week or month.</p><div class="tour"><figure><img src="editorial-posts.png" alt="Quillwork review queue with fictional posts" loading="lazy"><figcaption>Review queue · Example data</figcaption></figure><figure><img src="editorial-calendar.png" alt="Quillwork publishing calendar with fictional posts" loading="lazy"><figcaption>Publishing calendar · Example data</figcaption></figure></div></section>
+<section class="band" id="setup"><div class="wrap"><h2>Built to run on your own infrastructure</h2><div class="steps">
+<article><h3>Bring your own keys</h3><p>Connect LinkedIn through OAuth and use your own Gemini API key. Tokens and keys are encrypted in storage.</p></article>
+<article><h3>Explicit publish gates</h3><p>Posts need your approval. Uncertain delivery requires manual verification before another attempt.</p></article>
+<article><h3>Self-hostable workspace</h3><p>React, FastAPI and PostgreSQL; optional Slack integration. Deploy using the documented Docker Compose setup.</p></article>
+</div><p><a class="btn secondary" href="https://github.com/Signal-work-labs/quillwork#local-development">Read setup instructions →</a></p></div></section>
 </main>
-</body>
-</html>
+<footer class="wrap top"><span>Quillwork · Signalwork Labs</span><nav><a href="privacy.html">Privacy</a><a href="https://quill.signalworklabs.dev/terms">Terms</a><a href="https://github.com/Signal-work-labs/quillwork">GitHub</a></nav></footer>
+</body></html>

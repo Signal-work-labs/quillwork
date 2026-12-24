@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react"
 import { Link, useLocation } from "react-router-dom"
-import { CalendarDays, Search } from "lucide-react"
+import { ArrowLeft, CalendarDays, PenLine, Search } from "lucide-react"
 import IdeaComposer from "@/components/IdeaComposer"
 import NextDraftCard from "@/components/NextDraftCard"
 import PageHeader from "@/components/PageHeader"
-import Panel, { PanelMessage, PanelSkeleton } from "@/components/Panel"
+import { PanelMessage, PanelSkeleton } from "@/components/Panel"
 import PostCard from "@/components/PostCard"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -44,12 +44,23 @@ export default function Posts() {
     const tab: Tab = selected && selected.hash === hash ? selected.tab : (hashTab ?? "review")
 
     useEffect(() => {
-        if (!hash) return
+        if (!hash || hash.startsWith("#post-")) { window.scrollTo({top: 0}); return }
         const el = document.getElementById(hash.slice(1))
         if (el) el.scrollIntoView({ behavior: "smooth" })
-    }, [hash, tab, todo.data, history.data])
+    }, [hash])
 
     if (!me) return null
+
+    const focused = [...(todo.data ?? []), ...(history.data ?? [])].find(p => hash === `#post-${p.id}`)
+    if (focused) return (
+        <div className="space-y-5">
+            <div className="flex flex-wrap items-center gap-2 border-b pb-3 sm:gap-4 sm:pb-4">
+                <Button variant="outline" asChild><Link to="/"><ArrowLeft className="h-4 w-4" aria-hidden /> Back to posts</Link></Button>
+                <h1 className="qw-page-heading text-[1.5rem] sm:text-[2.25rem]">{focused.status === "published" ? "Published post" : "Review & edit post"}</h1>
+            </div>
+            <PostCard mobileEditor key={`${focused.id}:${focused.text}`} post={focused} timeZone={me.timezone} authorName={me.name || me.email || "Your profile"} />
+        </div>
+    )
 
     const q = query.trim().toLowerCase()
     const activeQuery = tab === "history" ? history : todo
@@ -66,20 +77,22 @@ export default function Posts() {
     return (
         <div className="qw-editorial">
             <PageHeader
-                eyebrow="Quillwork / Editorial desk"
-                title="Posts"
-                description="Review LinkedIn drafts, approve upcoming posts, and see what has been published."
+                actionsClassName="hidden lg:flex"
+                title={tab === "history" ? "Posts — History" : "Posts"}
+                description={tab === "history" ? "Archive of published LinkedIn posts and manual X drafts." : "Review LinkedIn drafts, approve upcoming posts, and see what has been published."}
                 actions={
-                    <Button asChild variant="outline" size="sm">
-                        <Link to="/calendar">
-                            <CalendarDays className="h-3.5 w-3.5" aria-hidden /> View schedule
-                        </Link>
-                    </Button>
+                    <div className="flex flex-wrap gap-2">
+                        <Button asChild variant="outline"><Link to="/calendar"><CalendarDays className="h-4 w-4" aria-hidden /> Calendar</Link></Button>
+                        <Button asChild><Link to="/ideas#add"><PenLine className="h-4 w-4" aria-hidden /> New draft</Link></Button>
+                    </div>
                 }
             />
 
+            {tab !== "history" && <section id="new-idea" aria-label="Quick draft and idea intake" className="scroll-mt-20 rounded-md border bg-secondary">
+                <IdeaComposer compact />
+            </section>}
             <section className="space-y-4" aria-label="Post queue">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-3 border-b sm:flex-row sm:items-center sm:justify-between">
                     <div role="group" aria-label="Post status filter" className="qw-queue-filters">
                         {tabs.map((t) => (
                             <button
@@ -89,13 +102,13 @@ export default function Posts() {
                                 onClick={() => setSelected({ hash, tab: t.key })}
                                 className={cn(
                                     "inline-flex min-h-11 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors",
-                                    tab === t.key ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:text-foreground",
+                                    tab === t.key ? "text-foreground" : "text-muted-foreground hover:text-foreground",
                                 )}
                             >
                                 <span>{t.label}</span>
                                 <span
                                     className={cn(
-                                        "rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums",
+                                        "rounded-full px-1.5 py-0.5 text-xs font-semibold tabular-nums",
                                         tab === t.key ? "bg-card text-accent-foreground" : "bg-muted text-foreground",
                                     )}
                                 >
@@ -149,16 +162,14 @@ export default function Posts() {
                 ) : (
                     <div className="space-y-4">
                         {activeList.map((p) => (
-                            <PostCard key={`${p.id}:${p.text}`} post={p} timeZone={me.timezone} authorName={me.name || me.email || "Your Profile"} />
+                            <PostCard compact key={`${p.id}:${p.text}`} post={p} timeZone={me.timezone} authorName={me.name || me.email || "Your Profile"} />
                         ))}
                     </div>
                 )}
             </section>
 
-            <NextDraftCard timeZone={me.timezone} />
-            <Panel id="new-idea" title="Quick draft & idea intake" description="Write a draft for your next free slot, queue ideas for upcoming slots, or generate 5 topic-aligned ideas.">
-                <IdeaComposer />
-            </Panel>
+            {tab !== "history" && <NextDraftCard timeZone={me.timezone} />}
+
         </div>
     )
 }

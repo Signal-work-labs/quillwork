@@ -15,7 +15,7 @@ function LegalPage({ title, children }: { title: string; children: ReactNode }) 
                 </Link>
                 <article className="space-y-5 text-[15px] leading-relaxed text-foreground/90 [&_h2]:pt-4 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-foreground [&_li]:ml-5 [&_li]:list-disc [&_li]:pl-1 [&_ul]:space-y-1.5">
                     <header className="space-y-1">
-                        <h1 className="text-3xl font-semibold tracking-tight text-foreground">{title}</h1>
+                        <h1 className="qw-page-heading text-foreground">{title}</h1>
                         <p className="text-sm text-muted-foreground">Last updated {UPDATED}</p>
                     </header>
                     {children}

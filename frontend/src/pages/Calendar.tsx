@@ -153,8 +153,8 @@ export default function Calendar() {
     return (
         <div className="space-y-6">
             <PageHeader
-                eyebrow="Publishing Schedule"
-                title="Planner"
+
+                title="Publishing calendar"
                 description="Review, edit and approve what goes live. Click an open slot, or + on a date, to fill it."
                 actions={
                     data && (
@@ -178,8 +178,8 @@ export default function Calendar() {
                         <ChevronRight className="h-4 w-4" aria-hidden />
                     </Button>
                 </div>
-                {offset !== 0 && <Button variant="outline" size="sm" onClick={() => goTo(0)}>This week</Button>}
-                <div role="group" aria-label="Planner view" className="ml-auto inline-flex rounded-lg border bg-card p-0.5 shadow-subtle">
+                <Button variant="outline" size="sm" onClick={() => goTo(0)}>Today</Button>
+                <div role="group" aria-label="Planner view" className="ml-auto inline-flex rounded-md border bg-card p-0.5">
                     {(["week", "month"] as const).map((v) => (
                         <Button key={v} size="sm" variant={view === v ? "default" : "ghost"} aria-pressed={view === v} className="capitalize" onClick={() => goTo(offset, v)}>{v}</Button>
                     ))}
@@ -187,7 +187,7 @@ export default function Calendar() {
             </div>
 
             {weekDrafts.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-card px-4 py-2 text-sm shadow-subtle" aria-label="Bulk actions">
+                <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-card px-4 py-2 text-sm shadow-subtle" aria-label="Bulk actions">
                     <label className="flex items-center gap-2 font-medium">
                         <input type="checkbox" className="h-4 w-4 accent-[hsl(var(--gold))]" aria-label="Select all drafts this week"
                             checked={weekDrafts.every((id) => selected.has(id))} onChange={(e) => setSelected(new Set(e.target.checked ? weekDrafts : []))} />
@@ -202,7 +202,7 @@ export default function Calendar() {
             {plannerMsg && <Notice tone={plannerMsg.tone}>{plannerMsg.text}</Notice>}
 
             {data && (
-                <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-card px-4 py-2.5 shadow-subtle">
+                <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-card px-4 py-2.5 shadow-subtle">
                     {(["open", "draft", "approved", "published", "failed", "missed"] as const).map((status) => (
                         <div key={status} className="flex items-center gap-1.5 pr-2 text-xs">
                             <StatusChip status={status} />
@@ -213,15 +213,15 @@ export default function Calendar() {
             )}
 
             {isLoading ? (
-                <div className="rounded-xl border bg-card shadow-subtle">
+                <div className="rounded-lg border bg-card">
                     <PanelSkeleton rows={6} />
                 </div>
             ) : error ? (
-                <div className="rounded-xl border bg-card shadow-subtle">
+                <div className="rounded-lg border bg-card">
                     <PanelMessage alert>{errorMessage(error)}</PanelMessage>
                 </div>
             ) : (
-                <div className="overflow-hidden rounded-xl border bg-card shadow-subtle">
+                <div className="overflow-hidden rounded-lg border bg-card">
                     <div className="hidden grid-cols-7 border-b bg-muted/40 xl:grid">
                         {DAYS.map((d) => (
                             <div key={d} className="px-3 py-2.5 text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -249,8 +249,8 @@ export default function Calendar() {
                                         "group min-h-28 min-w-0 bg-card p-2.5 text-xs transition-colors",
                                         dropDate === date && "bg-gold/10 ring-2 ring-inset ring-gold",
                                         view === "week" && "xl:min-h-112",
-                                        isToday && "bg-gold/4 ring-1 ring-inset ring-gold/60",
-                                        past && !isToday && "bg-muted/15 opacity-75",
+                                        isToday && "bg-accent/40 ring-1 ring-inset ring-primary/40",
+                                        past && !isToday && "bg-secondary",
                                         !entries.length && past && "hidden xl:block",
                                     )}
                                 >
@@ -270,7 +270,7 @@ export default function Calendar() {
                                                     onClick={() => openPicker(date)}
                                                     title={`Schedule a post on ${label}`}
                                                     aria-label={`Schedule post on ${label}`}
-                                                    className="inline-flex h-5 items-center gap-0.5 rounded px-1 text-[10px] font-medium text-muted-foreground opacity-75 transition-opacity hover:bg-accent hover:text-foreground group-hover:opacity-100"
+                                                    className="inline-flex min-h-9 items-center gap-0.5 rounded px-1 text-[10px] font-medium text-muted-foreground opacity-75 transition-opacity hover:bg-accent hover:text-foreground group-hover:opacity-100"
                                                 >
                                                     <CalendarPlus className="h-3 w-3" aria-hidden />
                                                 </button>

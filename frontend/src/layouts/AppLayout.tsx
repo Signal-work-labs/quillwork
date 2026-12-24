@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils"
 const NAV = [
     { to: "/", label: "Posts", icon: FileText },
     { to: "/ideas", label: "Ideas", icon: Lightbulb },
-    { to: "/calendar", label: "Planner", icon: CalendarDays },
+    { to: "/calendar", label: "Calendar", icon: CalendarDays },
     { to: "/settings", label: "Settings", icon: Settings2 },
 ] as const
 
@@ -43,20 +43,17 @@ function SidebarContent({
     ]
     return (
         <div className="flex h-full flex-col">
-            <div className="flex h-14 items-center gap-2.5 border-b px-4">
+            <div className="flex h-20 items-center gap-3 px-6">
                 <Logo className="h-7 w-7 shrink-0" />
                 <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
-                        <span className="text-sm font-semibold tracking-tight">Quillwork</span>
-                        <span className="rounded bg-gold/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-gold">
-                            Studio
-                        </span>
+                        <span className="qw-wordmark">Quillwork</span>
                     </div>
                 </div>
             </div>
 
-            <nav className="flex-1 space-y-1 p-3" aria-label="Main">
-                <p className="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Workspace</p>
+            <nav className="flex-1 space-y-1.5 px-6 py-2" aria-label="Main">
+
                 {NAV.map(({ to, label, icon: Icon }) => {
                     const count = to === "/" ? todoCount : to === "/ideas" ? ideaCount : undefined
                     return (
@@ -67,9 +64,9 @@ function SidebarContent({
                             onClick={onNavigate}
                             className={({ isActive }) =>
                                 cn(
-                                    "group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors",
+                                    "group flex items-center gap-2.5 min-h-11 rounded-md border border-transparent px-3 py-2 text-sm font-medium transition-colors",
                                     isActive
-                                        ? "bg-primary text-primary-foreground shadow-subtle"
+                                        ? "bg-card border-border text-foreground"
                                         : "text-muted-foreground hover:bg-accent hover:text-foreground",
                                 )
                             }
@@ -82,7 +79,7 @@ function SidebarContent({
                                         <span
                                             className={cn(
                                                 "rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums",
-                                                isActive ? "bg-primary-foreground/20 text-primary-foreground" : "bg-muted text-foreground",
+                                                isActive ? "bg-accent text-accent-foreground" : "bg-muted text-foreground",
                                             )}
                                         >
                                             {count}
@@ -95,8 +92,9 @@ function SidebarContent({
                 })}
             </nav>
 
-            <div className="space-y-3 border-t p-3">
-                <div className="rounded-lg border bg-background/60 p-2.5">
+            <div className="space-y-3 border-t p-5">
+                <ThemeToggle />
+                <div className="rounded-md border bg-card p-2.5">
                     <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Connections</p>
                     <ul className="space-y-1.5">
                         {integrations.map((item) => (
@@ -125,7 +123,7 @@ function SidebarContent({
                     </ul>
                 </div>
 
-                <div className="flex items-center gap-2.5 rounded-lg border bg-background/60 px-2.5 py-2">
+                <div className="flex items-center gap-2.5 rounded-md px-1 py-2">
                     <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
                         {initials(me.name, me.email)}
                     </div>
@@ -155,7 +153,7 @@ export default function AppLayout() {
     if (me.isLoading || (me.data && profile.isLoading)) {
         return (
             <div className="flex min-h-screen bg-background">
-                <div className="hidden w-64 border-r bg-card lg:block" />
+                <div className="hidden w-60 border-r bg-card lg:block" />
                 <div className="mx-auto w-full max-w-6xl p-6">
                     <PanelSkeleton rows={6} />
                 </div>
@@ -172,11 +170,12 @@ export default function AppLayout() {
         window.location.assign("/signin")
     }
 
+    const editingPost = location.pathname === "/" && /^#post-\d+$/.test(location.hash)
     const currentPage = NAV.find((n) => (n.to === "/" ? location.pathname === "/" : location.pathname.startsWith(n.to)))?.label ?? "Workspace"
 
     return (
         <div className="flex min-h-screen bg-background text-foreground">
-            <aside className="sidebar sticky top-0 hidden h-screen w-64 shrink-0 border-r lg:block">
+            <aside className="sidebar sticky top-0 hidden h-screen w-60 shrink-0 border-r lg:block">
                 <SidebarContent
                     me={me.data}
                     todoCount={todo.data?.length}
@@ -187,7 +186,7 @@ export default function AppLayout() {
 
             {mobileOpen && (
                 <div className="fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
-                    <div className="fixed inset-0 bg-black/50 backdrop-blur-xs" onClick={() => setMobileOpen(false)} />
+                    <div className="fixed inset-0 bg-black/50" onClick={() => setMobileOpen(false)} />
                     <div className="sidebar relative z-10 flex h-full w-72 flex-col border-r shadow-elevated">
                         <button
                             type="button"
@@ -209,7 +208,7 @@ export default function AppLayout() {
             )}
 
             <div className="flex min-w-0 flex-1 flex-col">
-                <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-card/85 px-4 backdrop-blur-md sm:px-6">
+                <header className={cn("sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background px-4 lg:hidden", editingPost && "hidden")}>
                     <Button
                         variant="ghost"
                         size="icon"
@@ -221,25 +220,32 @@ export default function AppLayout() {
                     </Button>
                     <div className="flex min-w-0 items-center gap-2 text-sm">
                         <Logo className="h-5 w-5 shrink-0 lg:hidden" />
-                        <span className="font-semibold text-foreground lg:hidden">Quillwork</span>
-                        <span className="text-muted-foreground/60 lg:hidden">/</span>
-                        <span className="truncate font-medium text-muted-foreground">{currentPage}</span>
+                        <span className="qw-wordmark text-foreground lg:hidden">Quillwork</span>
+
+                        <span className="sr-only">{currentPage}</span>
                     </div>
                     <div className="ml-auto flex items-center gap-2.5">
-                        <Button asChild size="sm" variant="outline" className="hidden sm:inline-flex">
+                        <Button asChild size="sm" className="inline-flex">
                             <Link to="/ideas#add" aria-label="Create a new draft">
                                 <span className="inline-flex items-center gap-1">
                                     <Plus className="h-3.5 w-3.5" aria-hidden /> New draft
                                 </span>
                             </Link>
                         </Button>
-                        <ThemeToggle />
+
                     </div>
                 </header>
 
-                <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+                <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:py-8">
                     <Outlet />
                 </main>
+                <nav aria-label="Mobile workspace" className={cn("qw-bottom-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t bg-card lg:hidden", editingPost && "hidden")}>
+                    {NAV.map(({to, label, icon: Icon}) => (
+                        <NavLink key={to} end={to === "/"} to={to} className={({isActive}) => cn("flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium", isActive ? "text-primary bg-accent/35" : "text-muted-foreground")}>
+                            <Icon className="h-5 w-5" aria-hidden />{label}
+                        </NavLink>
+                    ))}
+                </nav>
             </div>
         </div>
     )

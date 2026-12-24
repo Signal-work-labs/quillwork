@@ -24,7 +24,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         } catch {
             // ignore storage restrictions
         }
-        return "system"
+        return "light"
     })
     const [sysDark, setSysDark] = useState<boolean>(systemPrefersDark)
 

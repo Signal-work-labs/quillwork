@@ -8,13 +8,16 @@
     <script>
       (() => {
         try {
-          const t = localStorage.getItem("qw_theme") || "system";
+          const t = localStorage.getItem("qw_theme") || "light";
           const dark = t === "dark" || (t === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
           if (dark) document.documentElement.classList.add("dark");
         } catch {}
       })();
     </script>
-  </head>
+      <link rel="stylesheet" href="%BASE_URL%fonts/crimson-pro.css" />
+    <link rel="stylesheet" href="%BASE_URL%fonts/lato.css" />
+    <link rel="stylesheet" href="%BASE_URL%fonts/spline-sans-mono.css" />
+</head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

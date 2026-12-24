@@ -27,13 +27,13 @@ export default function Ideas() {
     return (
         <div className="space-y-6">
             <PageHeader
-                eyebrow="Content Backlog"
+
                 title="Ideas"
                 description="Scheduled drafts consume the oldest queued idea first. When the queue is empty, Quillwork rotates through your least recently used topics."
             />
 
             <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
-                <div className="lg:col-span-5">
+                <div className="lg:col-span-5 lg:order-2">
                     <Panel
                         id="add"
                         title="Add or generate ideas"
@@ -43,7 +43,7 @@ export default function Ideas() {
                     </Panel>
                 </div>
 
-                <div className="space-y-6 lg:col-span-7">
+                <div className="space-y-6 lg:col-span-7 lg:order-1">
                     {me && <NextDraftCard timeZone={me.timezone} />}
                     <Panel
                         id="queue"
