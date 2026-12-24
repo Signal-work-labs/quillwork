@@ -5,6 +5,11 @@ FROM python:3.15.3-alpine3.24@sha256:8dd93c7c85ffa0a934cdbc771f47a0ed90866abb0a0
 RUN apk upgrade --no-cache && apk add --no-cache tzdata \
     && addgroup -g 1000 quill && adduser -D -u 1000 -G quill quill \
     && mkdir -p /data && chown quill:quill /data
+# The app runs on Postgres and never uses SQLite, whose FTS5 has heap overflows with no fixed release
+# (CVE-2026-154739, -154740). Drop it from Python's runtime deps so apk purges sqlite-libs, and remove the module.
+RUN apk add --no-cache --virtual .python-rundeps $(apk info -R .python-rundeps | grep '^so:' | grep -v libsqlite3) \
+    && rm -f /usr/local/lib/python3*/lib-dynload/_sqlite3*.so \
+    && ! apk info -e sqlite-libs && ! python -c 'import sqlite3' 2>/dev/null
 
 FROM base AS build
 COPY --from=ghcr.io/astral-sh/uv:0.11@sha256:77280f2f771df71f90786c314fe1bbc1e023feac652969bbf139c280babf2eb7 /uv /usr/local/bin/uv
