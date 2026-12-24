@@ -59,7 +59,7 @@ docker compose exec backend python -m app.cli set-gemini-key --email friend@exam
 
 ## Slack setup (optional, per user in Settings)
 
-1. Create a Slack app from [slack-app-manifest.yml](slack-app-manifest.yml) and install it to your workspace.
+1. Create a Slack app (from scratch, or from your own manifest kept as `slack-app-manifest.yml`, which git ignores) and install it to your workspace.
 2. In Quillwork **Settings -> Slack**, enter your **Bot User OAuth Token** (`xoxb-...`), **Signing Secret**, and **Slack Member ID** (`U...`). Both secrets are stored Fernet-encrypted.
 3. Copy the **Interactivity Request URL** and **Event Subscriptions Request URL** shown in Settings into your Slack app.
 4. In Slack DM with Quillwork:

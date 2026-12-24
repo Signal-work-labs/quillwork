@@ -8,3 +8,4 @@ backups/
 images/
 data/
 session.key
+slack-app-manifest.yml
