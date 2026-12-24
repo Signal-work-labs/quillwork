@@ -107,7 +107,7 @@ export default function Welcome() {
                                 <span
                                     className={cn(
                                         "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[11px] font-semibold",
-                                        done && "border-success bg-success text-white",
+                                        done && "border-success bg-success text-background",
                                         active && !done && "border-gold bg-gold/15 text-gold",
                                     )}
                                 >
