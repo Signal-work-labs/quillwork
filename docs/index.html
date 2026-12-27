@@ -12,29 +12,115 @@
 <meta property="og:image" content="logo-400.png">
 <link rel="stylesheet" href="fonts/crimson-pro.css">
 <link rel="stylesheet" href="fonts/lato.css">
-<link rel="stylesheet" href="editorial.css">
+<link rel="stylesheet" href="landing.css">
 </head>
 <body>
-<header class="wrap top"><a class="brand" href="./"><span class="mark" aria-hidden="true">Q</span>Quillwork</a><nav><a href="#how">Workflow</a><a href="#setup">Self-hosting</a><a class="btn" href="https://quill.signalworklabs.dev/signin">Sign in to studio</a></nav></header>
-<main>
-<section class="wrap hero">
-<p class="eyebrow">Self-hostable LinkedIn editorial studio</p>
-<h1>Your ideas, written in your voice,<br> posted on your schedule.</h1>
-<p class="lead">Turn a rough note into a LinkedIn draft, review it in your own words, and approve only what you want to publish.</p>
-<div class="actions"><a class="btn" href="https://quill.signalworklabs.dev/signin">Sign in to workspace →</a><a class="btn secondary" href="#how">See how it works</a></div>
-<figure class="demo"><figcaption>Quillwork editorial workspace · Illustrative draft</figcaption><div class="demo-grid"><article><small>Draft text · Engineering leadership</small><h2>The hidden cost of premature abstraction</h2><p>Most teams reach for a shared library the second two services need similar logic.</p><p>Six months later, that simple helper blocks three deploys a week. Duplication is far cheaper than the wrong abstraction.</p><div class="demo-footer">Review draft · Save feedback · Schedule</div></article><article><small>LinkedIn preview</small><p><strong>Example author</strong><br><small>Fictional example, not published</small></p><p>Most teams reach for a shared library the second two services need similar logic.</p><p>Six months later, that simple helper blocks three deploys a week.</p></article></div></figure>
-</section>
-<section class="band" id="how"><div class="wrap"><h2>From rough note to published post</h2><div class="steps">
-<article><small>Step 1 · Idea</small><h3>Capture raw thoughts</h3><p>Save notes, paste a link, or generate fresh topic angles from your editorial profile.</p></article>
-<article><small>Step 2 · Draft</small><h3>Shape in your voice</h3><p>Edit a draft, leave feedback, add an image and preview exactly what you plan to share.</p></article>
-<article><small>Step 3 · Publish</small><h3>Post on your schedule</h3><p>Approve drafts for your calendar or confirm an immediate LinkedIn post. Keep a searchable history and manual X drafts.</p></article>
-</div></div></section>
-<section class="wrap section" id="tour"><h2>The editorial desk</h2><p>Review posts, manage upcoming ideas, and plan your publishing week or month.</p><div class="tour"><figure><img src="editorial-posts.png" alt="Quillwork review queue with fictional posts" loading="lazy"><figcaption>Review queue · Example data</figcaption></figure><figure><img src="editorial-calendar.png" alt="Quillwork publishing calendar with fictional posts" loading="lazy"><figcaption>Publishing calendar · Example data</figcaption></figure></div></section>
-<section class="band" id="setup"><div class="wrap"><h2>Built to run on your own infrastructure</h2><div class="steps">
-<article><h3>Bring your own keys</h3><p>Connect LinkedIn through OAuth and use your own Gemini API key. Tokens and keys are encrypted in storage.</p></article>
-<article><h3>Explicit publish gates</h3><p>Posts need your approval. Uncertain delivery requires manual verification before another attempt.</p></article>
-<article><h3>Self-hostable workspace</h3><p>React, FastAPI and PostgreSQL; optional Slack integration. Deploy using the documented Docker Compose setup.</p></article>
-</div><p><a class="btn secondary" href="https://github.com/Signal-work-labs/quillwork#local-development">Read setup instructions →</a></p></div></section>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap top">
+  <a class="brand" href="./"><span class="mark" aria-hidden="true">Q</span>Quillwork</a>
+  <nav aria-label="Main navigation"><a href="#how">Workflow</a><a href="#tour">Tour</a><a href="#setup">Self-hosting</a><a class="btn" href="https://quill.signalworklabs.dev/signin">Sign in to studio</a></nav>
+</header>
+<main id="main">
+  <section class="wrap hero" aria-labelledby="hero-heading">
+    <div class="hero-copy">
+      <h1 id="hero-heading">Your ideas, written <em>in your voice.</em></h1>
+      <p class="lead">A self-hostable LinkedIn editorial workspace. Draft, review and publish on your schedule.</p>
+      <div class="actions"><a class="btn" href="https://quill.signalworklabs.dev/signin">Open your studio <span aria-hidden="true">→</span></a><a class="text-link" href="#how">See the workflow <span aria-hidden="true">↓</span></a></div>
+    </div>
+    <figure class="writing-desk">
+      <div class="note">
+        <div class="paper-label">Your note</div>
+        <p>When does sharing code become a mistake?</p>
+        <span class="note-rule" aria-hidden="true"></span>
+      </div>
+      <div class="manuscript">
+        <div class="manuscript-head"><span>Draft for review</span><span class="draft-state">Draft</span></div>
+        <h2>The hidden cost of premature abstraction</h2>
+        <p>Most teams reach for a shared library the second two services need similar logic.</p>
+        <p>Six months later, that simple helper has fourteen boolean flags. <mark>Duplication can be cheaper than the wrong abstraction.</mark></p>
+        <div class="manuscript-foot">Edit · Preview · Approve</div>
+      </div>
+      <figcaption>Illustrative draft · Fictional example, not published</figcaption>
+    </figure>
+  </section>
+  <div class="intro-rule wrap"><a href="#how" class="scroll-cue">Follow an idea from note to post <svg aria-hidden="true" width="18" height="24" viewBox="0 0 18 24" fill="none"><path d="M9 1v20m-6-6 6 6 6-6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+
+  <section class="story band" id="how" aria-labelledby="how-heading">
+    <div class="wrap chapter">
+      <div class="chapter-title">
+        <h2 id="how-heading">Give the idea a place to live.</h2>
+        <p>Save a note or a link, generate a new angle, and find drafts in one editorial queue.</p>
+      </div>
+      <figure class="product-shot">
+        <a class="shot-link" href="editorial-posts.png" aria-label="View the full-size fictional Quillwork review queue example">
+          <img src="editorial-posts.png" width="1440" height="1024" alt="Quillwork review queue with fictional Elena Vance demo posts, idea capture field, draft actions and publishing statuses" loading="lazy" decoding="async">
+        </a>
+        <figcaption><span>Editorial desk · Example data</span><a class="text-link" href="editorial-posts.png">View full screen <span aria-hidden="true">↗</span></a></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="story review-story" id="tour" aria-labelledby="tour-heading">
+    <div class="wrap chapter split-chapter">
+      <div class="chapter-title">
+        <h2 id="tour-heading">Make it sound like you.</h2>
+        <p>Edit, add an image or preview your draft. Nothing publishes without your approval or explicit confirmation.</p>
+      </div>
+      <figure class="proof">
+        <div class="proof-pages">
+          <div class="proof-page">
+            <div class="paper-label">Draft</div>
+            <p>Most teams reach for a shared library the second two services need similar logic.</p>
+            <p><del>Abstraction is always expensive.</del></p>
+            <div class="annotation">Be precise, not absolute.</div>
+          </div>
+          <div class="proof-page revised">
+            <div class="paper-label">Your revision</div>
+            <p>Most teams reach for a shared library the second two services need similar logic.</p>
+            <p><ins>Duplication can be cheaper than the wrong abstraction.</ins></p>
+            <div class="annotation">Ready for your review</div>
+          </div>
+        </div>
+        <figcaption>Illustration of editorial feedback · Fictional text</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="story band schedule-story" id="calendar" aria-labelledby="calendar-heading">
+    <div class="wrap chapter">
+      <div class="chapter-title">
+        <h2 id="calendar-heading">A rhythm you can keep.</h2>
+        <p>Plan a week or a month, approve scheduled drafts and revisit published posts with your searchable history.</p>
+      </div>
+      <figure class="product-shot">
+        <a class="shot-link" href="editorial-calendar.png" aria-label="View the full-size fictional Quillwork publishing calendar example">
+          <img src="editorial-calendar.png" width="1440" height="1024" alt="Quillwork weekly publishing calendar with fictional published, draft, approved and open slots" loading="lazy" decoding="async">
+        </a>
+        <figcaption><span>Publishing calendar · Example data</span><a class="text-link" href="editorial-calendar.png">View full screen <span aria-hidden="true">↗</span></a></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap setup" id="setup" aria-labelledby="setup-heading">
+    <div class="setup-intro">
+      <h2 id="setup-heading">Your own editorial studio.</h2>
+      <p>Run Quillwork on your infrastructure with React, FastAPI and PostgreSQL.</p>
+      <a class="text-link" href="https://github.com/Signal-work-labs/quillwork#local-development">Read setup instructions <span aria-hidden="true">→</span></a>
+    </div>
+    <dl class="setup-details">
+      <div><dt>Bring your own keys</dt><dd>LinkedIn OAuth, Gemini API key, encrypted tokens and keys in storage.</dd></div>
+      <div><dt>Stay in control</dt><dd>Uncertain delivery requires manual verification before another attempt.</dd></div>
+      <div><dt>Connect your tools</dt><dd>Optional Slack integration, manual X drafts and documented Docker Compose setup.</dd></div>
+    </dl>
+  </section>
+
+  <section class="closing">
+    <div class="wrap">
+      <h2>More room for the writing.</h2>
+      <a class="btn" href="https://quill.signalworklabs.dev/signin">Sign in to studio <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
 </main>
-<footer class="wrap top"><span>Quillwork · Signalwork Labs</span><nav><a href="privacy.html">Privacy</a><a href="https://quill.signalworklabs.dev/terms">Terms</a><a href="https://github.com/Signal-work-labs/quillwork">GitHub</a></nav></footer>
-</body></html>
+<footer class="wrap top"><span>Quillwork · Signalwork Labs</span><nav aria-label="Footer navigation"><a href="privacy.html">Privacy</a><a href="https://quill.signalworklabs.dev/terms">Terms</a><a href="https://github.com/Signal-work-labs/quillwork">GitHub</a></nav></footer>
+</body>
+</html>
