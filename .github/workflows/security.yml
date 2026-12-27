@@ -74,7 +74,16 @@ jobs:
         if: matrix.context == 'frontend'
         run: |
           docker run --rm --network none quillwork-candidate:ci nginx -t
-          docker run --rm --network none --entrypoint sh quillwork-candidate:ci -ec 'test -s /usr/share/nginx/html/index.html'
+          docker run --rm --network none --entrypoint sh quillwork-candidate:ci -ec '
+            test -s /usr/share/nginx/html/index.html
+            nginx
+            trap "nginx -s quit" EXIT
+            wget -S -O /tmp/robots.txt http://127.0.0.1/robots.txt 2>/tmp/robots.headers
+            grep -iE "Content-Type: text/plain" /tmp/robots.headers
+            printf "User-agent: *\nDisallow: /\n" | cmp - /tmp/robots.txt
+            wget -qO /tmp/signin.html http://127.0.0.1/signin
+            cmp /usr/share/nginx/html/index.html /tmp/signin.html
+          '
       - name: Verify backend migration and run full tests against disposable Postgres
         if: matrix.context == 'backend'
         run: |
