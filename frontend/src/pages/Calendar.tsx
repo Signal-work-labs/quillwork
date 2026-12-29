@@ -167,17 +167,17 @@ export default function Calendar() {
 
             <div className="flex flex-wrap items-center gap-2">
                 <div className="inline-flex items-center rounded-lg border bg-card shadow-subtle">
-                    <Button variant="ghost" size="icon" aria-label="Previous week" disabled={offset <= -52} onClick={() => goTo(offset - 1)}>
+                    <Button variant="ghost" size="icon" aria-label={view === "week" ? "Previous week" : "Previous month"} disabled={offset <= -52} onClick={() => goTo(offset - 1)}>
                         <ChevronLeft className="h-4 w-4" aria-hidden />
                     </Button>
-                    <span className="min-w-34 text-center text-sm font-medium" aria-live="polite">
+                    <span className="min-w-34 px-1 text-center text-sm font-medium tabular-nums" aria-live="polite">
                         {data && `${shortDate(data.days[0].date)} – ${shortDate(data.days[data.days.length - 1].date)}`}
                     </span>
-                    <Button variant="ghost" size="icon" aria-label="Next week" disabled={offset >= 52} onClick={() => goTo(offset + 1)}>
+                    <Button variant="ghost" size="icon" aria-label={view === "week" ? "Next week" : "Next month"} disabled={offset >= 52} onClick={() => goTo(offset + 1)}>
                         <ChevronRight className="h-4 w-4" aria-hidden />
                     </Button>
                 </div>
-                <Button variant="outline" size="sm" onClick={() => goTo(0)}>Today</Button>
+                {offset !== 0 && <Button variant="outline" size="sm" onClick={() => goTo(0)}>{view === "week" ? "This week" : "Today"}</Button>}
                 <div role="group" aria-label="Planner view" className="ml-auto inline-flex rounded-md border bg-card p-0.5">
                     {(["week", "month"] as const).map((v) => (
                         <Button key={v} size="sm" variant={view === v ? "default" : "ghost"} aria-pressed={view === v} className="capitalize" onClick={() => goTo(offset, v)}>{v}</Button>
@@ -186,16 +186,18 @@ export default function Calendar() {
             </div>
 
             {weekDrafts.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-card px-4 py-2 text-sm shadow-subtle" aria-label="Bulk actions">
-                    <label className="flex items-center gap-2 font-medium">
+                <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-card px-4 py-2.5 text-sm shadow-subtle" aria-label="Bulk actions">
+                    <label className="flex min-h-9 cursor-pointer items-center gap-2 font-medium">
                         <input type="checkbox" className="h-4 w-4 accent-[hsl(var(--gold))]" aria-label="Select all drafts this week"
                             checked={weekDrafts.every((id) => selected.has(id))} onChange={(e) => setSelected(new Set(e.target.checked ? weekDrafts : []))} />
                         {selected.size ? `${selected.size} selected` : `Select drafts (${weekDrafts.length})`}
                     </label>
-                    <span className="ml-auto text-xs text-muted-foreground">Drag a card to another day to move it.</span>
-                    <Button size="sm" disabled={!selected.size || bulkBusy} onClick={() => bulk("approve")}>{bulkBusy ? "Working…" : "Approve selected"}</Button>
-                    <ConfirmButton size="sm" variant="outline" disabled={!selected.size || bulkBusy} title={`Skip ${selected.size} posts?`}
-                        description="They won't be posted. You can move them back onto a date later." confirmLabel="Skip" onConfirm={() => bulk("skip")}>Skip selected</ConfirmButton>
+                    <span className="ml-auto hidden text-xs text-muted-foreground xl:inline">Drag a card to another day to move it.</span>
+                    <div className="ml-auto flex flex-wrap items-center gap-2 xl:ml-0">
+                        <Button size="sm" disabled={!selected.size || bulkBusy} onClick={() => bulk("approve")}>{bulkBusy ? "Working…" : "Approve selected"}</Button>
+                        <ConfirmButton size="sm" variant="outline" disabled={!selected.size || bulkBusy} title={`Skip ${selected.size} posts?`}
+                            description="They won't be posted. You can move them back onto a date later." confirmLabel="Skip" onConfirm={() => bulk("skip")}>Skip selected</ConfirmButton>
+                    </div>
                 </div>
             )}
             {plannerMsg && <Notice tone={plannerMsg.tone}>{plannerMsg.text}</Notice>}
@@ -229,7 +231,7 @@ export default function Calendar() {
                         ))}
                     </div>
 
-                    <div className="grid grid-cols-1 gap-px bg-border xl:grid-cols-7">
+                    <div className={cn("grid grid-cols-1 gap-px bg-border xl:grid-cols-7", view === "month" ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-2")}>
                         {data!.days.map(({ date, entries }) => {
                             const isToday = date === data!.today
                             const past = date < data!.today
@@ -269,9 +271,9 @@ export default function Calendar() {
                                                     onClick={() => openPicker(date)}
                                                     title={`Schedule a post on ${label}`}
                                                     aria-label={`Schedule post on ${label}`}
-                                                    className="inline-flex min-h-9 items-center gap-0.5 rounded px-1 text-[10px] font-medium text-muted-foreground opacity-75 transition-opacity hover:bg-accent hover:text-foreground group-hover:opacity-100"
+                                                    className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground opacity-80 transition-opacity hover:bg-accent hover:text-foreground group-hover:opacity-100 sm:h-7 sm:w-7"
                                                 >
-                                                    <CalendarPlus className="h-3 w-3" aria-hidden />
+                                                    <CalendarPlus className="h-3.5 w-3.5" aria-hidden />
                                                 </button>
                                             )}
                                         </div>
@@ -330,7 +332,7 @@ export default function Calendar() {
                 {/* a stray click outside must not throw away unsaved edits; Escape and the close button still work */}
                 <DialogContent
                     onInteractOutside={(e) => e.preventDefault()}
-                    className="left-auto right-0 top-0 block h-full max-w-2xl translate-x-0 translate-y-0 overflow-y-auto p-4 pt-12 data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right data-[state=closed]:slide-out-to-top-0 data-[state=open]:slide-in-from-top-0 sm:rounded-none sm:p-6 sm:pt-12"
+                    className="left-auto right-0 top-0 block h-full max-h-none w-full max-w-2xl translate-x-0 translate-y-0 overflow-y-auto rounded-none p-4 pt-14 data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:p-6 sm:pt-14"
                 >
                     <DialogTitle className="sr-only">Post</DialogTitle>
                     <DialogDescription className="sr-only">Edit, approve, reschedule or publish this post.</DialogDescription>

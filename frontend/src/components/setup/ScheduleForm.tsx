@@ -40,7 +40,7 @@ export default function ScheduleForm({ me, profile, onSaved, submitLabel = "Save
                 <div className="flex flex-wrap gap-2">
                     {DAYS.map((d) => (
                         <button key={d} type="button" aria-pressed={days.includes(d)} onClick={() => toggle(d)}
-                            className={cn("rounded-full border px-4 py-1.5 text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+                            className={cn("min-h-10 rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring sm:min-h-9 sm:py-1.5",
                                 days.includes(d) ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}>{d}</button>
                     ))}
                 </div>

@@ -102,7 +102,7 @@ export default function Posts() {
                 <IdeaComposer compact />
             </section>}
             <section className="space-y-4" aria-label="Post queue">
-                <div className="flex flex-col gap-3 border-b sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-3 border-b md:flex-row md:items-center md:justify-between">
                     <div role="group" aria-label="Post status filter" className="qw-queue-filters">
                         {tabs.map((t) => (
                             <button
@@ -111,7 +111,7 @@ export default function Posts() {
                                 aria-pressed={tab === t.key}
                                 onClick={() => setSelected({ hash, tab: t.key })}
                                 className={cn(
-                                    "inline-flex min-h-11 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors",
+                                    "inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors sm:min-h-10",
                                     tab === t.key ? "text-foreground" : "text-muted-foreground hover:text-foreground",
                                 )}
                             >
@@ -128,14 +128,14 @@ export default function Posts() {
                         ))}
                     </div>
 
-                    <div className="relative w-full sm:w-64">
-                        <Search className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-muted-foreground" aria-hidden />
+                    <div className="relative w-full md:w-64">
+                        <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted-foreground" aria-hidden />
                         <Input
                             aria-label="Filter posts"
                             placeholder="Search drafts, topics, ideas…"
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
-                            className="min-h-11 bg-card pl-9 text-sm"
+                            className="min-h-11 bg-card pl-9 text-sm sm:min-h-10"
                         />
                     </div>
                 </div>

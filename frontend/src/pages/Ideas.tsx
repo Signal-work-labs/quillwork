@@ -1,6 +1,7 @@
 import { useEffect } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Lightbulb, Trash2 } from "lucide-react"
+import ConfirmButton from "@/components/ConfirmButton"
 import IdeaComposer from "@/components/IdeaComposer"
 import NextDraftCard from "@/components/NextDraftCard"
 import PageHeader from "@/components/PageHeader"
@@ -31,8 +32,8 @@ export default function Ideas() {
                 description="Scheduled drafts consume the oldest queued idea first. When the queue is empty, Quillwork rotates through your least recently used topics."
             />
 
-            <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
-                <div className="lg:col-span-5 lg:order-2">
+            <div className="grid gap-6 xl:grid-cols-12 xl:items-start">
+                <div className="xl:order-2 xl:col-span-5">
                     <Panel
                         id="add"
                         title="Add or generate ideas"
@@ -42,7 +43,7 @@ export default function Ideas() {
                     </Panel>
                 </div>
 
-                <div className="space-y-6 lg:col-span-7 lg:order-1">
+                <div className="space-y-6 xl:order-1 xl:col-span-7">
                     {me && <NextDraftCard timeZone={me.timezone} />}
                     <Panel
                         id="queue"
@@ -91,17 +92,20 @@ export default function Ideas() {
                                                 </span>
                                             )}
                                         </div>
-                                        <Button
+                                        <ConfirmButton
                                             size="icon"
                                             variant="ghost"
+                                            confirmVariant="destructive"
                                             disabled={remove.isPending}
-                                            onClick={() => remove.mutate(i.id)}
+                                            title="Remove this idea?"
+                                            description="It will be removed from your upcoming queue. This can't be undone."
+                                            confirmLabel="Remove"
+                                            onConfirm={() => remove.mutate(i.id)}
                                             aria-label={`Remove idea: ${i.text}`}
-                                            title="Remove idea"
-                                            className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive"
+                                            className="h-10 w-10 shrink-0 text-muted-foreground hover:text-destructive sm:h-9 sm:w-9"
                                         >
                                             <Trash2 className="h-4 w-4" aria-hidden />
-                                        </Button>
+                                        </ConfirmButton>
                                     </li>
                                 ))}
                             </ol>

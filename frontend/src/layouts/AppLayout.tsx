@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Link, NavLink, Navigate, Outlet, useLocation } from "react-router-dom"
 import { useQueryClient } from "@tanstack/react-query"
 import { CalendarDays, FileText, Lightbulb, LogOut, Menu, Plus, Settings2, X } from "lucide-react"
@@ -27,12 +27,14 @@ function SidebarContent({
     me,
     todoCount,
     ideaCount,
+    onClose,
     onNavigate,
     onSignOut,
 }: {
     me: Me
     todoCount?: number
     ideaCount?: number
+    onClose?: () => void
     onNavigate?: () => void
     onSignOut: () => void
 }) {
@@ -50,6 +52,16 @@ function SidebarContent({
                         <span className="qw-wordmark">Quillwork</span>
                     </div>
                 </div>
+                {onClose && (
+                    <button
+                        type="button"
+                        aria-label="Close navigation"
+                        onClick={onClose}
+                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+                    >
+                        <X className="h-4 w-4" aria-hidden />
+                    </button>
+                )}
             </div>
 
             <nav className="flex-1 space-y-1.5 px-6 py-2" aria-label="Main">
@@ -130,7 +142,7 @@ function SidebarContent({
                         <p className="truncate text-xs font-semibold text-foreground">{me.name || me.email || "Account"}</p>
                         <p className="truncate text-[11px] text-muted-foreground">{me.timezone}</p>
                     </div>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={onSignOut} aria-label="Sign out" title="Sign out">
+                    <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0" onClick={onSignOut} aria-label="Sign out" title="Sign out">
                         <LogOut className="h-4 w-4" aria-hidden />
                     </Button>
                 </div>
@@ -144,16 +156,41 @@ export default function AppLayout() {
     const location = useLocation()
     const qc = useQueryClient()
     const [mobileOpen, setMobileOpen] = useState(false)
+    const menuBtnRef = useRef<HTMLButtonElement>(null)
     const me = useMe()
     const profile = useProfile(!!me.data)
     const todo = usePosts("todo")
     const ideas = useIdeas()
 
+    useEffect(() => {
+        if (!mobileOpen) return
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === "Escape") {
+                setMobileOpen(false)
+                menuBtnRef.current?.focus()
+            }
+        }
+        const prev = document.body.style.overflow
+        document.body.style.overflow = "hidden"
+        document.addEventListener("keydown", onKey)
+        return () => {
+            document.body.style.overflow = prev
+            document.removeEventListener("keydown", onKey)
+        }
+    }, [mobileOpen])
+
+    const closeMobile = () => {
+        setMobileOpen(false)
+        menuBtnRef.current?.focus()
+    }
+
+    const isWidePage = location.pathname.startsWith("/calendar")
+
     if (me.isLoading || (me.data && profile.isLoading)) {
         return (
             <div className="flex min-h-screen bg-background">
                 <div className="hidden w-60 border-r bg-card lg:block" />
-                <div className="mx-auto w-full max-w-6xl p-6">
+                <div className={cn("mx-auto w-full px-4 py-6 sm:px-6 lg:px-8 lg:py-8", isWidePage ? "max-w-[1600px]" : "max-w-6xl")}>
                     <PanelSkeleton rows={6} />
                 </div>
             </div>
@@ -185,20 +222,13 @@ export default function AppLayout() {
 
             {mobileOpen && (
                 <div className="fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
-                    <div className="fixed inset-0 bg-black/50" onClick={() => setMobileOpen(false)} />
-                    <div className="sidebar relative z-10 flex h-full w-72 flex-col border-r shadow-elevated">
-                        <button
-                            type="button"
-                            aria-label="Close navigation"
-                            onClick={() => setMobileOpen(false)}
-                            className="absolute right-3 top-3.5 rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
-                        >
-                            <X className="h-4 w-4" aria-hidden />
-                        </button>
+                    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" onClick={closeMobile} />
+                    <div className="sidebar relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r shadow-elevated">
                         <SidebarContent
                             me={me.data}
                             todoCount={todo.data?.length}
                             ideaCount={ideas.data?.length}
+                            onClose={closeMobile}
                             onNavigate={() => setMobileOpen(false)}
                             onSignOut={signOut}
                         />
@@ -209,9 +239,10 @@ export default function AppLayout() {
             <div className="flex min-w-0 flex-1 flex-col">
                 <header className={cn("sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background px-4 lg:hidden", editingPost && "hidden")}>
                     <Button
+                        ref={menuBtnRef}
                         variant="ghost"
                         size="icon"
-                        className="lg:hidden"
+                        className="h-10 w-10 shrink-0 lg:hidden"
                         onClick={() => setMobileOpen(true)}
                         aria-label="Open navigation"
                     >
@@ -219,10 +250,10 @@ export default function AppLayout() {
                     </Button>
                     <div className="flex min-w-0 items-center gap-2 text-sm">
                         <Logo className="h-5 w-5 shrink-0 lg:hidden" />
-                        <span className="qw-wordmark text-foreground lg:hidden">Quillwork</span>
+                        <span className="qw-wordmark truncate text-foreground lg:hidden">Quillwork</span>
                         <span className="sr-only">{currentPage}</span>
                     </div>
-                    <div className="ml-auto flex items-center gap-2.5">
+                    <div className="ml-auto flex shrink-0 items-center gap-2.5">
                         <Button asChild size="sm" className="inline-flex">
                             <Link to="/ideas#add" aria-label="Create a new draft">
                                 <span className="inline-flex items-center gap-1">
@@ -233,7 +264,7 @@ export default function AppLayout() {
                     </div>
                 </header>
 
-                <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:py-8">
+                <main className={cn("mx-auto w-full flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:py-8", isWidePage ? "max-w-[1600px]" : "max-w-6xl")}>
                     <Outlet />
                 </main>
                 <nav aria-label="Mobile workspace" className={cn("qw-bottom-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t bg-card lg:hidden", editingPost && "hidden")}>

@@ -1,6 +1,8 @@
 import type { ReactNode } from "react"
-import { Link } from "react-router-dom"
+import { Link, NavLink } from "react-router-dom"
 import Logo from "@/components/Logo"
+import ThemeToggle from "@/components/ThemeToggle"
+import { cn } from "@/lib/utils"
 
 const UPDATED = "4 December 2026"
 const CONTACT = "privacy@signalworklabs.dev"
@@ -10,9 +12,12 @@ function LegalPage({ title, children }: { title: string; children: ReactNode }) 
     return (
         <main className="min-h-screen bg-background">
             <div className="mx-auto max-w-3xl px-5 py-10 sm:py-14">
-                <Link to="/signin" className="mb-10 inline-flex items-center gap-2.5 text-sm font-semibold">
-                    <Logo className="h-7 w-7" /> Quillwork
-                </Link>
+                <div className="mb-10 flex items-center justify-between gap-4">
+                    <Link to="/signin" className="inline-flex items-center gap-2.5 text-sm font-semibold">
+                        <Logo className="h-7 w-7" /> Quillwork
+                    </Link>
+                    <ThemeToggle />
+                </div>
                 <article className="space-y-5 text-[15px] leading-relaxed text-foreground/90 [&_h2]:pt-4 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-foreground [&_li]:ml-5 [&_li]:list-disc [&_li]:pl-1 [&_ul]:space-y-1.5">
                     <header className="space-y-1">
                         <h1 className="qw-page-heading text-foreground">{title}</h1>
@@ -20,9 +25,9 @@ function LegalPage({ title, children }: { title: string; children: ReactNode }) 
                     </header>
                     {children}
                 </article>
-                <nav className="mt-12 flex gap-5 border-t pt-5 text-sm text-muted-foreground">
-                    <Link to="/privacy" className="hover:text-foreground">Privacy Policy</Link>
-                    <Link to="/terms" className="hover:text-foreground">Terms of Service</Link>
+                <nav className="mt-12 flex flex-wrap gap-x-5 gap-y-2 border-t pt-5 text-sm text-muted-foreground">
+                    <NavLink to="/privacy" className={({ isActive }) => cn("hover:text-foreground", isActive && "font-medium text-foreground underline underline-offset-4")}>Privacy Policy</NavLink>
+                    <NavLink to="/terms" className={({ isActive }) => cn("hover:text-foreground", isActive && "font-medium text-foreground underline underline-offset-4")}>Terms of Service</NavLink>
                     <Link to="/signin" className="hover:text-foreground">Sign in</Link>
                 </nav>
             </div>
