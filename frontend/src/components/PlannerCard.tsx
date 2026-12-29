@@ -19,12 +19,12 @@ export default function PlannerCard({ post, time, label, onOpen, selected, onTog
             className={cn("overflow-hidden rounded-lg border bg-background shadow-subtle", post.status !== "published" && "cursor-grab active:cursor-grabbing", selected && "ring-2 ring-gold")}
         >
             <div className="space-y-2 p-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-1">
-                    <span className="flex items-center gap-1.5">
-                        {onToggle && <input type="checkbox" checked={!!selected} onChange={onToggle} aria-label={`Select post at ${time}`} className="h-3.5 w-3.5 accent-[hsl(var(--gold))]" />}
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <span className="flex min-w-0 items-center gap-1.5">
+                        {onToggle && <input type="checkbox" checked={!!selected} onChange={onToggle} aria-label={`Select post at ${time}`} className="h-4 w-4 shrink-0 accent-[hsl(var(--gold))]" />}
                         <StatusChip status={post.status} />
                     </span>
-                    <span className="font-semibold tabular-nums">{time}</span>
+                    <span className="shrink-0 font-semibold tabular-nums">{time}</span>
                 </div>
                 <p className="line-clamp-5 whitespace-pre-line wrap-break-word leading-relaxed">{post.text || label}</p>
                 {placeholder && <p className="wrap-break-word font-medium text-gold">Fill in {placeholder}</p>}

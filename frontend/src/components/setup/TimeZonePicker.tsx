@@ -24,6 +24,7 @@ const label = (zone: string) => zone.replaceAll("_", " ").replaceAll("/", " / ")
 /** A time zone picker you can type into: matches city, region, country (common ones) or offset like "+5:30". */
 export default function TimeZonePicker({ id, value, zones, onChange }: { id: string; value: string; zones: string[]; onChange: (zone: string) => void }) {
     const [open, setOpen] = useState(false)
+    const [openUp, setOpenUp] = useState(false)
     const [query, setQuery] = useState("")
     const [active, setActive] = useState(0)
     const root = useRef<HTMLDivElement>(null)
@@ -58,6 +59,11 @@ export default function TimeZonePicker({ id, value, zones, onChange }: { id: str
     const show = () => {
         setQuery("")
         setActive(Math.max(0, all.findIndex((z) => z.zone === value)))
+        const rect = trigger.current?.getBoundingClientRect()
+        if (rect) {
+            const spaceBelow = window.innerHeight - rect.bottom
+            setOpenUp(spaceBelow < 320 && rect.top > spaceBelow)
+        }
         setOpen(true)
     }
     const choose = (zone: string) => {
@@ -92,7 +98,7 @@ export default function TimeZonePicker({ id, value, zones, onChange }: { id: str
                 </span>
             </button>
             {open && (
-                <div className="absolute z-50 mt-1 w-full overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-md">
+                <div className={cn("absolute z-50 w-full overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-md", openUp ? "bottom-full mb-1" : "mt-1")}>
                     <div className="flex items-center gap-2 border-b px-3">
                         <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                         <input autoFocus role="combobox" aria-label="Search time zones" aria-expanded="true" aria-controls={listId}
@@ -105,7 +111,7 @@ export default function TimeZonePicker({ id, value, zones, onChange }: { id: str
                         {matches.map(({ zone, offset }, i) => (
                             <li key={zone} id={`${listId}-${i}`} data-index={i} role="option" aria-selected={zone === value}
                                 onMouseEnter={() => setActive(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => choose(zone)}
-                                className={cn("flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm", i === active && "bg-accent text-accent-foreground")}>
+                                className={cn("flex cursor-pointer items-center gap-2 rounded-sm px-2 py-2.5 text-sm sm:py-1.5", i === active && "bg-accent text-accent-foreground")}>
                                 <Check className={cn("h-4 w-4 shrink-0", zone === value ? "opacity-100" : "opacity-0")} aria-hidden="true" />
                                 <span className="truncate">{label(zone)}</span>
                                 <span className="ml-auto shrink-0 tabular-nums text-xs text-muted-foreground">{offset}</span>

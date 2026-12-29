@@ -76,7 +76,7 @@ export default function IdeaComposer({ compact = false }: { compact?: boolean })
                     value={customSlot}
                     onChange={(e) => setCustomSlot(e.target.value)}
                     aria-label="Optional custom date and time"
-                    className="h-9 w-auto bg-background text-xs"
+                    className="h-9 w-full min-w-0 max-w-full bg-background text-xs sm:w-auto"
                 />
                 <Button type="button" size="sm" variant="ghost" onClick={() => { setCustomSlot(""); setPickDate(false) }}>
                     Use next free slot
@@ -108,9 +108,9 @@ export default function IdeaComposer({ compact = false }: { compact?: boolean })
                     <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Suggested angles</p>
                     <ul className="divide-y rounded-lg border bg-background" aria-label="Suggested ideas">
                         {suggestions.map((s) => (
-                            <li key={s} className="flex flex-wrap items-center gap-2.5 p-3 text-sm transition-colors hover:bg-muted/30">
-                                <span className="min-w-48 flex-1 leading-snug">{s}</span>
-                                <div className="flex items-center gap-1.5">
+                            <li key={s} className="flex flex-col gap-2.5 p-3 text-sm transition-colors hover:bg-muted/30 sm:flex-row sm:items-center">
+                                <span className="min-w-0 flex-1 break-words leading-snug">{s}</span>
+                                <div className="flex shrink-0 items-center gap-1.5">
                                     <Button size="sm" disabled={busy} onClick={() => draft.mutate(s)}>
                                         Write draft
                                     </Button>

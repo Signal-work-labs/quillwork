@@ -264,7 +264,7 @@ export default function PostCard({ post, timeZone, authorName = "Your Profile", 
                             src={post.image_url}
                             alt="Illustration for this post"
                             loading="lazy"
-                            className="max-h-80 w-auto max-w-full rounded-md"
+                            className="aspect-[16/10] max-h-80 w-auto max-w-full rounded-md object-contain"
                         />
                     </div>
                 )}
@@ -373,15 +373,15 @@ export default function PostCard({ post, timeZone, authorName = "Your Profile", 
                     <div className="space-y-2.5 border-t border-dashed pt-4">
                         {post.x_text || xText ? (
                             <>
-                                <div className="flex items-center justify-between">
+                                <div className="flex items-center justify-between gap-2">
                                     <label htmlFor={`x-${post.id}`} className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                                         X draft (manual sharing)
                                     </label>
-                                    <span className={cn("text-xs tabular-nums text-muted-foreground", xText.length > 280 && "font-semibold text-destructive")}>
+                                    <span id={`x-hint-${post.id}`} className={cn("text-xs tabular-nums text-muted-foreground", xText.length > 280 && "font-semibold text-destructive")}>
                                         {xText.length} / 280
                                     </span>
                                 </div>
-                                <Textarea id={`x-${post.id}`} rows={3} value={xText} onChange={(e) => setXText(e.target.value)} className="bg-background text-sm" />
+                                <Textarea id={`x-${post.id}`} aria-describedby={`x-hint-${post.id}`} aria-invalid={xText.length > 280} rows={3} value={xText} onChange={(e) => setXText(e.target.value)} className="bg-background text-sm" />
                                 <div className="flex flex-wrap items-center gap-2">
                                     <Button size="sm" variant="outline" onClick={async () => {
                                         try { await navigator.clipboard.writeText(xText); setCopyMsg({tone:"ok",text:"X draft copied. Quillwork does not publish to X automatically."}) }

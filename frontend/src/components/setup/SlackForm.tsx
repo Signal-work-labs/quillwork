@@ -50,8 +50,8 @@ export default function SlackForm({ me }: { me: Me }) {
             </p>
             {me.slack_connected && (
                 <div className="space-y-2 rounded-md border bg-muted/30 p-3 text-sm">
-                    <p>
-                        Connected as <b className="font-mono">{me.slack_user_id}</b> · Bot token{" "}
+                    <p className="break-words">
+                        Connected as <b className="break-all font-mono">{me.slack_user_id}</b> · Bot token{" "}
                         <b className="font-mono">…{me.slack_token_hint}</b> · Signing secret{" "}
                         <b className="font-mono">…{me.slack_secret_hint}</b>
                     </p>

@@ -31,7 +31,7 @@ function LearnedFeedback() {
         <ul className="divide-y">
             {data.map((f) => (
                 <li key={f.id} className="flex items-center gap-3 px-5 py-3 text-sm">
-                    <span className="flex-1 text-foreground">{f.text}</span>
+                    <span className="min-w-0 flex-1 break-words text-foreground">{f.text}</span>
                     <Button
                         size="sm"
                         variant="ghost"
@@ -101,7 +101,7 @@ function EmailAlerts() {
     const note = !me.email_alerts_available ? "Email isn't set up on this server yet."
         : !me.email ? "Your account has no email address: sign in with Google once to add one." : null
     return (
-        <label className="mx-4 mt-2 flex items-start gap-3 rounded-lg border bg-muted/25 p-3 text-sm">
+        <label className="mx-5 mt-5 flex items-start gap-3 rounded-lg border bg-muted/25 p-3 text-sm">
             <input type="checkbox" checked={me.email_alerts} disabled={update.isPending || !!note}
                 onChange={(e) => update.mutate({ email_alerts: e.target.checked })} className="mt-0.5 h-4 w-4 rounded border-input accent-primary" />
             <span className="space-y-0.5">
@@ -136,6 +136,18 @@ export default function Settings() {
                 title="Settings"
                 description="Manage integrations, encrypted API credentials, editorial voice instructions, and publishing cadence."
             />
+
+            <nav aria-label="Settings sections" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 lg:hidden">
+                {sections.map((s) => (
+                    <a
+                        key={s.id}
+                        href={`#${s.id}`}
+                        className="shrink-0 whitespace-nowrap rounded-full border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
+                    >
+                        {s.label}
+                    </a>
+                ))}
+            </nav>
 
             <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
                 <nav aria-label="Settings sections" className="flex flex-wrap gap-1 border-b pb-3 lg:sticky lg:top-8 lg:col-span-3 lg:block lg:space-y-1 lg:border-none lg:pb-0">

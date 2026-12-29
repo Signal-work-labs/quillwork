@@ -54,18 +54,19 @@ export default function Welcome() {
     return (
         <div className="min-h-screen bg-background">
             <header className="border-b bg-background">
-                <div className="mx-auto flex min-h-14 max-w-4xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
+                <div className="mx-auto flex min-h-14 max-w-3xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
                     <div className="flex min-w-0 items-center gap-2.5">
-                        <Logo className="h-7 w-7" />
-                        <span className="qw-wordmark">Quillwork</span>
-                        <span className="hidden rounded bg-gold/15 px-1.5 sm:inline py-0.5 text-[10px] font-semibold uppercase tracking-wider text-gold">
+                        <Logo className="h-7 w-7 shrink-0" />
+                        <span className="qw-wordmark truncate">Quillwork</span>
+                        <span className="hidden rounded bg-gold/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-gold sm:inline-block">
                             Setup
                         </span>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
                         <ThemeToggle />
-                        <Button variant="ghost" size="sm" onClick={signOut}>
-                            <LogOut className="h-3.5 w-3.5" aria-hidden /> Sign out
+                        <Button variant="ghost" size="sm" onClick={signOut} aria-label="Sign out" title="Sign out">
+                            <LogOut className="h-4 w-4 sm:h-3.5 sm:w-3.5" aria-hidden />
+                            <span className="hidden sm:inline">Sign out</span>
                         </Button>
                     </div>
                 </div>
@@ -90,7 +91,7 @@ export default function Welcome() {
                     </div>
                 </div>
 
-                <ol className="grid grid-cols-2 gap-2.5 sm:grid-cols-4" aria-label="Setup steps">
+                <ol className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-4" aria-label="Setup steps">
                     {STEPS.map((s, i) => {
                         const done = !missing[s.key]
                         const active = s.key === current.key

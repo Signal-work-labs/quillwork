@@ -72,7 +72,7 @@ export default function NextDraftCard({ timeZone }: { timeZone: string }) {
                     </div>
                 )}
 
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-3 md:grid-cols-2">
                     <div className="rounded-lg border bg-background p-3">
                         <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Next open slot</p>
                         <p className="mt-1 flex items-center gap-1.5 font-semibold text-foreground">

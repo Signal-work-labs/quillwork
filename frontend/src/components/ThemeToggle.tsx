@@ -24,7 +24,7 @@ export default function ThemeToggle({ className }: { className?: string }) {
                         title={label}
                         onClick={() => setTheme(value)}
                         className={cn(
-                            "inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+                            "inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring sm:h-8 sm:w-8",
                             active ? "bg-card text-foreground shadow-subtle" : "hover:text-foreground",
                         )}
                     >
