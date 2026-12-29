@@ -150,7 +150,7 @@ export default function Settings() {
             </nav>
 
             <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
-                <nav aria-label="Settings sections" className="flex flex-wrap gap-1 border-b pb-3 lg:sticky lg:top-8 lg:col-span-3 lg:block lg:space-y-1 lg:border-none lg:pb-0">
+                <nav aria-label="Settings sections" className="hidden lg:sticky lg:top-8 lg:col-span-3 lg:block lg:space-y-1">
                     {sections.map((s) => (
                         <a
                             key={s.id}
