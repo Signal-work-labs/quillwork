@@ -254,6 +254,7 @@ export default function AppLayout() {
                         <span className="sr-only">{currentPage}</span>
                     </div>
                     <div className="ml-auto flex shrink-0 items-center gap-2.5">
+                        <ThemeToggle className="hidden sm:inline-flex" />
                         <Button asChild size="sm" className="inline-flex">
                             <Link to="/ideas#add" aria-label="Create a new draft">
                                 <span className="inline-flex items-center gap-1">
@@ -268,11 +269,22 @@ export default function AppLayout() {
                     <Outlet />
                 </main>
                 <nav aria-label="Mobile workspace" className={cn("qw-bottom-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t bg-card lg:hidden", editingPost && "hidden")}>
-                    {NAV.map(({to, label, icon: Icon}) => (
-                        <NavLink key={to} end={to === "/"} to={to} className={({isActive}) => cn("flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium", isActive ? "text-primary bg-accent/35" : "text-muted-foreground")}>
-                            <Icon className="h-5 w-5" aria-hidden />{label}
-                        </NavLink>
-                    ))}
+                    {NAV.map(({ to, label, icon: Icon }) => {
+                        const count = to === "/" ? todo.data?.length : to === "/ideas" ? ideas.data?.length : undefined
+                        return (
+                            <NavLink key={to} end={to === "/"} to={to} className={({ isActive }) => cn("relative flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium", isActive ? "bg-accent/35 text-primary" : "text-muted-foreground")}>
+                                <span className="relative inline-flex">
+                                    <Icon className="h-5 w-5" aria-hidden />
+                                    {count !== undefined && count > 0 && (
+                                        <span className="absolute -right-2.5 -top-1.5 min-w-4 rounded-full bg-primary px-1 text-center text-[10px] font-semibold leading-4 tabular-nums text-primary-foreground">
+                                            {count}
+                                        </span>
+                                    )}
+                                </span>
+                                {label}
+                            </NavLink>
+                        )
+                    })}
                 </nav>
             </div>
         </div>

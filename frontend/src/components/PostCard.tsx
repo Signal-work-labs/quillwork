@@ -73,12 +73,14 @@ export default function PostCard({ post, timeZone, authorName = "Your Profile", 
                         </div>
                         <p className="qw-post-copy whitespace-pre-wrap text-foreground">{editable ? text : post.text}</p>
                         {post.image_url && (
-                            <img
-                                src={post.image_url}
-                                alt="Illustration for this post"
-                                loading="lazy"
-                                className="mt-3 max-h-96 w-full max-w-[460px] rounded-lg border object-cover"
-                            />
+                            <div className="mt-3 overflow-hidden rounded-lg border bg-muted/20">
+                                <img
+                                    src={post.image_url}
+                                    alt="Illustration for this post"
+                                    loading="lazy"
+                                    className="aspect-[16/10] max-h-96 w-full max-w-[460px] object-cover"
+                                />
+                            </div>
                         )}
                     </div>
     )

@@ -129,7 +129,7 @@ export default function Posts() {
                     </div>
 
                     <div className="relative w-full md:w-64">
-                        <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted-foreground" aria-hidden />
+                        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
                         <Input
                             aria-label="Filter posts"
                             placeholder="Search drafts, topics, ideas…"

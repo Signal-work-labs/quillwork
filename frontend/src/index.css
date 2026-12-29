@@ -48,24 +48,6 @@
     0 10px 30px -10px rgb(15 23 42 / 0.12), 0 1px 3px 0 rgb(15 23 42 / 0.05);
 }
 
-/*
-  The default border color has changed to `currentcolor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
-@layer base {
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
-  }
-}
-
 @utility sidebar {
   background: hsl(var(--secondary));
   color: hsl(var(--foreground));
@@ -149,7 +131,9 @@
   h1, h2, .qw-wordmark { font-family: "Crimson Pro", Georgia, serif; }
   h1, h2 { letter-spacing: -.015em; }
   :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
-  button, [role="button"], input:not([type="checkbox"]):not([type="radio"]), select { min-height: 44px; }
+  @media (pointer: coarse) {
+    button, [role="button"], input:not([type="checkbox"]):not([type="radio"]), select { min-height: 44px; }
+  }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   }
@@ -159,7 +143,7 @@
 .qw-page-heading { font: 600 clamp(1.875rem, 3vw, 2.25rem)/1.15 "Crimson Pro", Georgia, serif; }
 .qw-section-heading { font: 600 1.375rem/1.25 "Crimson Pro", Georgia, serif; }
 .qw-editorial { display:grid; gap:1.5rem; max-width: 56rem; margin-inline:auto; }
-.qw-queue-filters {display:flex; flex-wrap:wrap; gap:1.25rem; align-items:center;}
+.qw-queue-filters {display:flex; flex-wrap:wrap; gap:.5rem 1.25rem; align-items:center;}
 .qw-queue-filters button { border-bottom:2px solid transparent; border-radius:0; padding-inline:0; }
 .qw-queue-filters button[aria-pressed="true"] { border-bottom-color:hsl(var(--primary)); color:hsl(var(--foreground)); background:transparent; }
 .qw-post-header {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:1rem;border-bottom:1px solid hsl(var(--border));padding:1.25rem;}

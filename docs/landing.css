@@ -12,9 +12,30 @@
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
+  overflow-x: clip;
   background: var(--paper);
   color: var(--ink);
   font: 16px/1.6 Lato, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #111113;
+    --ink: #ececef;
+    --muted: #a6a6ad;
+    --olive: #9fb894;
+    --line: #2a2a2e;
+    --wash: #18181b;
+    --rust: #e09172;
+    --white: #1c1c20;
+  }
+  ::selection { background: #313f2b; color: var(--ink); }
+  .note { background: #22261e; color: #dfe6d6; border-color: #3a4234; }
+  .note-rule { background: #4a5442; }
+  .manuscript { box-shadow: 0 19px 44px #00000060; }
+  .manuscript mark, .proof-page ins { background: #2e3b28; color: var(--ink); }
+  .shot-link { border-color: var(--line); background: var(--wash); }
+  .revised { border-color: #4a5942; }
+  .closing { background: #1a1e18; }
 }
 ::selection { background: #d5dfc8; color: var(--ink); }
 a { color: inherit; text-underline-offset: .2em; }
@@ -142,6 +163,7 @@ footer { color: var(--muted); font-size: 14px; }
   .split-chapter { grid-template-columns: 1fr; }
   .split-chapter .chapter-title { text-align: center; justify-items: center; }
   .proof { max-width: 640px; margin-inline: auto; width: 100%; }
+  .setup { grid-template-columns: 1fr; gap: 34px; }
 }
 @media (max-width: 680px) {
   .wrap { width: calc(100% - 36px); }
