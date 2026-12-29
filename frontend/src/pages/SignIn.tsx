@@ -16,7 +16,8 @@ export default function SignIn() {
     return (
         <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-between px-4 py-8 sm:px-0 sm:py-12">
             <header className="flex flex-wrap items-center justify-between gap-2"><div className="flex items-center gap-2.5"><Logo /><span className="qw-wordmark">Quillwork</span></div><ThemeToggle /></header>
-            <section className="my-12 space-y-6 rounded-xl border bg-card p-6 sm:p-8">
+            <section className="my-auto py-8">
+            <div className="space-y-6 rounded-xl border bg-card p-6 sm:p-8">
                 <div className="space-y-2">
                     <h1 className="qw-page-heading">Sign in to your studio</h1>
                     <p className="text-sm leading-relaxed text-muted-foreground">Access your drafts, ideas and publishing calendar. Sign in with LinkedIn or Google.</p>
@@ -35,6 +36,7 @@ export default function SignIn() {
                     <span>Quillwork Editorial Studio</span>
                     <div className="flex gap-4"><Link className="underline underline-offset-4" to="/privacy">Privacy</Link><Link className="underline underline-offset-4" to="/terms">Terms</Link></div>
                 </footer>
+            </div>
             </section>
             <p className="text-center text-xs text-muted-foreground">Your ideas, written in your voice, posted on your schedule.</p>
         </main>

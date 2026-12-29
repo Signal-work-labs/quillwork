@@ -271,7 +271,7 @@ export default function Calendar() {
                                                     onClick={() => openPicker(date)}
                                                     title={`Schedule a post on ${label}`}
                                                     aria-label={`Schedule post on ${label}`}
-                                                    className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground opacity-80 transition-opacity hover:bg-accent hover:text-foreground group-hover:opacity-100 sm:h-7 sm:w-7"
+                                                    className="inline-flex h-9 min-h-0 w-9 items-center justify-center rounded-md text-muted-foreground opacity-80 transition-opacity hover:bg-accent hover:text-foreground group-hover:opacity-100 sm:h-7 sm:w-7"
                                                 >
                                                     <CalendarPlus className="h-3.5 w-3.5" aria-hidden />
                                                 </button>
